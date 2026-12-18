@@ -3,6 +3,7 @@
 namespace Illuminate\Validation\Concerns;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 trait ReplacesAttributes
 {
@@ -21,7 +22,7 @@ trait ReplacesAttributes
 
         $parameters[0] = $this->getDisplayableAttribute($parameters[0]);
 
-        return str_replace([':other', ':value'], $parameters, $message);
+        return $this->replaceWhileKeepingCase($message, ['other' => $parameters[0], 'value' => $parameters[1]]);
     }
 
     /**
@@ -129,6 +130,20 @@ trait ReplacesAttributes
     }
 
     /**
+     * Replace all place-holders for the encoding rule.
+     *
+     * @param  string  $message
+     * @param  string  $attribute
+     * @param  string  $rule
+     * @param  array<int,string>  $parameters
+     * @return string
+     */
+    protected function replaceEncoding($message, $attribute, $rule, $parameters)
+    {
+        return str_replace(':encoding', $parameters[0], $message);
+    }
+
+    /**
      * Replace all place-holders for the extensions rule.
      *
      * @param  string  $message
@@ -223,10 +238,10 @@ trait ReplacesAttributes
      */
     protected function replaceMissingUnless($message, $attribute, $rule, $parameters)
     {
-        return str_replace([':other', ':value'], [
-            $this->getDisplayableAttribute($parameters[0]),
-            $this->getDisplayableValue($parameters[0], $parameters[1]),
-        ], $message);
+        return strtr($message, [
+            ':other' => $this->getDisplayableAttribute($parameters[0]),
+            ':value' => $this->getDisplayableValue($parameters[0], $parameters[1]),
+        ]);
     }
 
     /**
@@ -240,7 +255,11 @@ trait ReplacesAttributes
      */
     protected function replaceMissingWith($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':values', implode(' / ', $this->getAttributeList($parameters)), $message);
+        return strtr($message, [
+            ':values' => implode(' / ', $this->getAttributeList($parameters)),
+            ':VALUES' => Str::upper(implode(' / ', $this->getAttributeList($parameters))),
+            ':Values' => implode(' / ', array_map(Str::ucfirst(...), $this->getAttributeList($parameters))),
+        ]);
     }
 
     /**
@@ -286,7 +305,11 @@ trait ReplacesAttributes
             $parameter = $this->getDisplayableValue($attribute, $parameter);
         }
 
-        return str_replace(':values', implode(', ', $parameters), $message);
+        return strtr($message, [
+            ':values' => implode(', ', $parameters),
+            ':VALUES' => Str::upper(implode(', ', $parameters)),
+            ':Values' => implode(', ', array_map(Str::ucfirst(...), $parameters)),
+        ]);
     }
 
     /**
@@ -314,7 +337,9 @@ trait ReplacesAttributes
      */
     protected function replaceInArray($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':other', $this->getDisplayableAttribute($parameters[0]), $message);
+        $value = $this->getDisplayableAttribute($parameters[0]);
+
+        return $this->replaceWhileKeepingCase($message, ['other' => $value]);
     }
 
     /**
@@ -412,7 +437,11 @@ trait ReplacesAttributes
      */
     protected function replacePresentWith($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':values', implode(' / ', $this->getAttributeList($parameters)), $message);
+        return strtr($message, [
+            ':values' => implode(' / ', $this->getAttributeList($parameters)),
+            ':VALUES' => Str::upper(implode(' / ', $this->getAttributeList($parameters))),
+            ':Values' => implode(' / ', array_map(Str::ucfirst(...), $this->getAttributeList($parameters))),
+        ]);
     }
 
     /**
@@ -440,7 +469,11 @@ trait ReplacesAttributes
      */
     protected function replaceRequiredWith($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':values', implode(' / ', $this->getAttributeList($parameters)), $message);
+        return strtr($message, [
+            ':values' => implode(' / ', $this->getAttributeList($parameters)),
+            ':VALUES' => Str::upper(implode(' / ', $this->getAttributeList($parameters))),
+            ':Values' => implode(' / ', array_map(Str::ucfirst(...), $this->getAttributeList($parameters))),
+        ]);
     }
 
     /**
@@ -584,9 +617,9 @@ trait ReplacesAttributes
      */
     protected function replaceRequiredIfAccepted($message, $attribute, $rule, $parameters)
     {
-        $parameters[0] = $this->getDisplayableAttribute($parameters[0]);
+        $value = $this->getDisplayableAttribute($parameters[0]);
 
-        return str_replace([':other'], $parameters, $message);
+        return $this->replaceWhileKeepingCase($message, ['other' => $value]);
     }
 
     /**
@@ -598,7 +631,7 @@ trait ReplacesAttributes
      * @param  array<int,string>  $parameters
      * @return string
      */
-    public function replaceRequiredIfDeclined($message, $attribute, $rule, $parameters)
+    protected function replaceRequiredIfDeclined($message, $attribute, $rule, $parameters)
     {
         return $this->replaceRequiredIfAccepted($message, $attribute, $rule, $parameters);
     }
@@ -622,7 +655,14 @@ trait ReplacesAttributes
             $values[] = $this->getDisplayableValue($parameters[0], $value);
         }
 
-        return str_replace([':other', ':values'], [$other, implode(', ', $values)], $message);
+        return strtr($message, [
+            ':other' => $other,
+            ':OTHER' => Str::upper($other),
+            ':Other' => Str::ucfirst($other),
+            ':values' => implode(', ', $values),
+            ':VALUES' => Str::upper(implode(', ', $values)),
+            ':Values' => implode(', ', array_map(Str::ucfirst(...), $values)),
+        ]);
     }
 
     /**
@@ -662,7 +702,7 @@ trait ReplacesAttributes
      * @param  array<int,string>  $parameters
      * @return string
      */
-    public function replaceProhibitedIfDeclined($message, $attribute, $rule, $parameters)
+    protected function replaceProhibitedIfDeclined($message, $attribute, $rule, $parameters)
     {
         return $this->replaceRequiredIfAccepted($message, $attribute, $rule, $parameters);
     }
@@ -692,7 +732,11 @@ trait ReplacesAttributes
      */
     protected function replaceProhibits($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':other', implode(' / ', $this->getAttributeList($parameters)), $message);
+        return strtr($message, [
+            ':other' => implode(' / ', $this->getAttributeList($parameters)),
+            ':OTHER' => Str::upper(implode(' / ', $this->getAttributeList($parameters))),
+            ':Other' => implode(' / ', array_map(Str::ucfirst(...), $this->getAttributeList($parameters))),
+        ]);
     }
 
     /**
@@ -706,7 +750,9 @@ trait ReplacesAttributes
      */
     protected function replaceSame($message, $attribute, $rule, $parameters)
     {
-        return str_replace(':other', $this->getDisplayableAttribute($parameters[0]), $message);
+        $value = $this->getDisplayableAttribute($parameters[0]);
+
+        return $this->replaceWhileKeepingCase($message, ['other' => $value]);
     }
 
     /**
@@ -873,5 +919,29 @@ trait ReplacesAttributes
     protected function replaceDoesntContain($message, $attribute, $rule, $parameters)
     {
         return $this->replaceIn($message, $attribute, $rule, $parameters);
+    }
+
+    /**
+     * Replace the given string while maintaining different casing variants.
+     *
+     * @param  array<string, string>  $mapping
+     */
+    private function replaceWhileKeepingCase(string $message, array $mapping): string
+    {
+        $fn = [fn ($v) => $v, Str::upper(...), Str::ucfirst(...)];
+
+        $cases = array_reduce(
+            array_keys($mapping),
+            fn (array $carry, string $placeholder) => [...$carry, ...array_map(fn (callable $fn) => ':'.$fn($placeholder), $fn)],
+            [],
+        );
+
+        $replacements = array_reduce(
+            array_values($mapping),
+            fn (array $carry, string $parameter) => [...$carry, ...array_map(fn (callable $fn) => $fn($parameter), $fn)],
+            [],
+        );
+
+        return strtr($message, array_combine($cases, $replacements));
     }
 }

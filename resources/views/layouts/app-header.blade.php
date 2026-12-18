@@ -49,7 +49,9 @@
         <div :class="isApplicationMenuOpen ? 'flex' : 'hidden'"
             class="w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none">
             <div class="2xsm:gap-3 flex items-center gap-2 sm:gap-3">
-                <span class="hidden items-center rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 lg:inline-flex dark:bg-white/5 dark:text-gray-300">{{ __('header.activePeriod') }}</span>
+                @if (! empty($activePeriodeLabel))
+                    <span class="hidden items-center rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 lg:inline-flex dark:bg-white/5 dark:text-gray-300">{{ $activePeriodeLabel }}</span>
+                @endif
                 <span class="hidden h-6 w-px bg-gray-200 xl:block dark:bg-gray-800"></span>
 
                 <!-- Theme toggler -->

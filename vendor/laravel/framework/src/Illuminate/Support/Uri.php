@@ -36,7 +36,27 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function __construct(UriInterface|Stringable|string $uri = '')
     {
-        $this->uri = $uri instanceof UriInterface ? $uri : LeagueUri::new((string) $uri);
+        $this->uri = $uri instanceof UriInterface ? $uri : LeagueUri::new(static::normalizeAuthorityBackslashes((string) $uri));
+    }
+
+    /**
+     * Convert backslashes delimiting the URI authority into forward slashes, as browsers do.
+     */
+    protected static function normalizeAuthorityBackslashes(string $uri): string
+    {
+        if (! str_contains($uri, '\\')) {
+            return $uri;
+        }
+
+        return preg_replace_callback(
+            '/^((?:https?|wss?|ftp):)([\/\\\\]+)([^\/\\\\?#]*)(\\\\?)/i',
+            fn ($matches) => $matches[1]
+                .(str_contains($matches[2], '\\') ? '//' : $matches[2])
+                .$matches[3]
+                .($matches[4] === '' ? '' : '/'),
+            $uri,
+            1,
+        );
     }
 
     /**
@@ -116,6 +136,14 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
     }
 
     /**
+     * Get the URI's authority.
+     */
+    public function authority(): ?string
+    {
+        return $this->uri->getAuthority();
+    }
+
+    /**
      * Get the URI's scheme.
      */
     public function scheme(): ?string
@@ -161,8 +189,10 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      * Get the URI's path.
      *
      * Empty or missing paths are returned as a single "/".
+     *
+     * @return non-empty-string
      */
-    public function path(): ?string
+    public function path(): string
     {
         $path = trim((string) $this->uri->getPath(), '/');
 

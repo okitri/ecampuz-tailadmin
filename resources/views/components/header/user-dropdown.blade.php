@@ -8,8 +8,8 @@
         </span>
 
         <span class="me-1 hidden text-start sm:block">
-            <span class="block text-sm leading-tight font-semibold text-gray-800 dark:text-white/90">{{ auth()->user()->name }}</span>
-            <span class="block text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()->role === 'calon-mahasiswa' ? __('header.userRoleCalon') : __('header.userRole') }}</span>
+            <span class="block text-sm leading-tight font-semibold text-gray-800 dark:text-white/90">{{ auth()->user()?->name }}</span>
+            <span class="block text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()?->role === 'calon-mahasiswa' ? __('header.userRoleCalon') : __('header.userRole') }}</span>
         </span>
 
         <x-svg.chevron-down class="size-5 text-gray-500 duration-200 dark:text-gray-400" x-bind:class="open ? 'rotate-180' : 'rotate-0'" />
@@ -17,8 +17,8 @@
 
     <x-ui.dropdown-menu.content align="end" :side-offset="12" class="w-65 p-3">
         <div class="px-3 py-2">
-            <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()->name }}</span>
-            <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()->email }}</span>
+            <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()?->name }}</span>
+            <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()?->email }}</span>
         </div>
 
         <x-ui.dropdown-menu.separator />

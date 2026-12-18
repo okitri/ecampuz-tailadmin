@@ -42,7 +42,7 @@ class UnsupportedSchemeException extends LogicException
         ],
         'mailersend' => [
             'class' => Bridge\MailerSend\Transport\MailerSendTransportFactory::class,
-            'package' => 'symfony/mailersend-mailer',
+            'package' => 'symfony/mailer-send-mailer',
         ],
         'mailgun' => [
             'class' => Bridge\Mailgun\Transport\MailgunTransportFactory::class,
@@ -75,6 +75,10 @@ class UnsupportedSchemeException extends LogicException
         'mailtrap' => [
             'class' => Bridge\Mailtrap\Transport\MailtrapTransportFactory::class,
             'package' => 'symfony/mailtrap-mailer',
+        ],
+        'microsoftgraph' => [
+            'class' => Bridge\MicrosoftGraph\Transport\MicrosoftGraphTransportFactory::class,
+            'package' => 'symfony/microsoft-graph-mailer',
         ],
         'resend' => [
             'class' => Bridge\Resend\Transport\ResendTransportFactory::class,

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\ProgramStudiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,27 @@ Route::get('/dashboard', function () {
 
     return view('pages.dashboard.index', ['title' => 'Dashboard']);
 })->middleware('auth')->name('dashboard');
+
+// Data Master eAdmisi (admin) — Periode dengan tabel infinite scroll (10 data/batch).
+Route::middleware('auth')->group(function () {
+    Route::get('/periode', [PeriodeController::class, 'index'])->name('periode.index');
+    Route::get('/periode/data', [PeriodeController::class, 'data'])->name('periode.data');
+    Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
+    Route::post('/periode/mass-delete', [PeriodeController::class, 'massDestroy'])->name('periode.massDestroy');
+    Route::post('/periode/{periode}/activate', [PeriodeController::class, 'activate'])->name('periode.activate');
+    Route::put('/periode/{periode}', [PeriodeController::class, 'update'])->name('periode.update');
+    Route::delete('/periode/{periode}', [PeriodeController::class, 'destroy'])->name('periode.destroy');
+});
+
+// Data Master eAdmisi (admin) — Program Studi dengan tabel infinite scroll.
+Route::middleware('auth')->group(function () {
+    Route::get('/program-studi', [ProgramStudiController::class, 'index'])->name('program-studi.index');
+    Route::get('/program-studi/data', [ProgramStudiController::class, 'data'])->name('program-studi.data');
+    Route::post('/program-studi', [ProgramStudiController::class, 'store'])->name('program-studi.store');
+    Route::post('/program-studi/mass-delete', [ProgramStudiController::class, 'massDestroy'])->name('program-studi.massDestroy');
+    Route::put('/program-studi/{programStudi}', [ProgramStudiController::class, 'update'])->name('program-studi.update');
+    Route::delete('/program-studi/{programStudi}', [ProgramStudiController::class, 'destroy'])->name('program-studi.destroy');
+});
 
 // Calon mahasiswa (eAdmisi) — dashboard khusus per role.
 $ensureCalon = function () {

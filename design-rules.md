@@ -70,8 +70,10 @@
 - **Kartu standar:** `rounded-2xl border border-gray-200 bg-white
   shadow-theme-xs dark:border-gray-800 dark:bg-white/3`, padding konten
   `p-5 sm:p-6` (chart card: `px-5 pt-5 pb-4 sm:px-6 sm:pt-6`).
-- **Tabel di dalam kartu:** dibungkus wrapper `overflow-x-auto` dengan
-  `min-w` agar bisa di-scroll di layar kecil; box tabel sendiri
+- **Tabel di dalam kartu:** untuk halaman list data gunakan **Standar Halaman
+  List Data (Tabel Infinite Scroll)** di bawah (area scroll sendiri + header
+  sticky). Tabel statis biasa tetap boleh memakai wrapper `overflow-x-auto`
+  dengan `min-w` agar bisa di-scroll di layar kecil; box tabel sendiri
   `rounded-xl border` mengikuti garis kartu.
 - Breakpoint grid yang dipakai: stat cards `sm:grid-cols-2 xl:grid-cols-4`,
   chart cards `xl:grid-cols-2`.
@@ -227,6 +229,92 @@ dashboard/project:
 
 <!-- Diisi menyusul: gaya bahasa label/tombol/pesan error, string UI di lang/en.json. -->
 
+## Standar Halaman List Data (Tabel Infinite Scroll)
+
+Semua halaman list data (menu/modul baru) mengikuti pola halaman **Periode**
+(`resources/views/pages/eadmisi/periode.blade.php`, komponen di
+`resources/views/components/main/eadmisi/periode/`, logika di
+`resources/js/components/periode-table.js`). Jangan membuat varian layout
+sendiri per modul — ganti label, kolom, field modal, dan endpoint saja.
+
+### Struktur halaman
+
+1. `@extends('layouts.app')`, konten dibungkus satu `<div x-data="<modul>Table">`
+   (plus atribut `data-*` berisi URL route dan string i18n) dengan `space-y-5`
+   agar page header, kartu tabel, modal, dan toast berbagi satu scope Alpine.
+2. **Page header**: judul + breadcrumb/subtitle + tombol utama "Tambah" di kanan.
+3. **Kartu tabel** (`rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs
+   sm:p-5 dark:border-gray-800 dark:bg-white/3`): toolbar → baris info jumlah
+   data → area tabel scroll → sentinel.
+4. **Modal** (form tambah/ubah, detail, konfirmasi hapus, konfirmasi mass
+   delete) dirender setelah kartu tabel, tetap di dalam scope `x-data`.
+5. **Mass action bar** + **toast** notifikasi di akhir halaman.
+
+### Toolbar dan info data
+
+- Toolbar satu baris wrap: search input dengan ikon (debounce ±400ms), dropdown
+  Filter (semua filter di dalam satu menu, item terpilih diberi ikon centang dan
+  titik indikator saat filter aktif, ada "Atur Ulang Filter"), dropdown Kolom
+  (toggle visibilitas kolom dengan checkbox), lalu tombol ikon outline Unduh CSV
+  dan Cetak di ujung kanan (`ms-auto`).
+- **Baris info jumlah data wajib di atas tabel** (bukan di bawah): kiri
+  "Menampilkan n dari n data" (`showing`), kanan indikator loading spinner saat
+  memuat batch berikutnya dan "Semua data sudah ditampilkan" saat `hasMore`
+  habis. Keduanya `print:hidden`.
+
+### Tabel, sticky header, dan infinite scroll
+
+- Area tabel: `<div x-ref="tableScroll" class="max-h-[calc(100vh-19rem)]
+  min-h-80 overflow-auto rounded-xl border border-gray-200 dark:border-gray-800
+  print:max-h-none print:overflow-visible">`; tabel di dalamnya `w-full
+  min-w-[720px] text-sm`.
+- **Header sticky**: `<thead class="sticky top-0 z-10 bg-gray-50
+  dark:bg-gray-800 print:static">`, sel header memakai `border-b` dan latar
+  **solid/opaque** agar baris yang lewat di belakang tidak tembus.
+- **Infinite scroll murni tanpa tombol muat manual**: server memaginasi per
+  **10 data** (`PER_PAGE = 10`, meta `current_page`/`last_page`/`has_more`),
+  klien menambahkan batch saat sentinel `<div x-ref="sentinel" class="h-px">`
+  di **dalam area scroll** mendekati bawah. `IntersectionObserver` memakai
+  `tableScroll` sebagai `root` dengan `rootMargin: '320px 0px'`, ditambah
+  pengecekan `sentinelInRange()` terhadap kotak container untuk melanjutkan
+  batch bila sentinel masih terjangkau. Saat search/filter/sort berubah, reset
+  ke batch pertama.
+- **Kolom baku**: checkbox pilih semua → No → Aksi → kolom data. Header kolom
+  yang bisa diurutkan punya tombol sort full-cell dengan ikon panah aktif dan
+  ikon sort abu-abu saat tidak aktif.
+- **Aksi baris**: tombol outline `icon-xs` berwarna `blue-light` dengan ikon
+  mata untuk buka Detail, plus tombol outline `icon-xs` titik-tiga yang membuka
+  dropdown berisi Detail, Ubah, aksi khusus data (mis. "Jadikan Aktif"),
+  separator, lalu Hapus bergaya destructive.
+- **Mass action**: centang baris (atau pilih semua yang sudah dimuat) memunculkan
+  bar aksi berisi jumlah terpilih, tombol aksi massal (mis. Hapus Terpilih),
+  dan Batalkan Pilihan. Aksi massal tetap tunduk pada aturan server (mis. data
+  aktif tidak ikut terhapus dan dilaporkan sebagai dilewati).
+- Baris skeleton saat batch pertama dimuat, keadaan kosong (ikon dalam lingkaran
+  + judul + deskripsi), dan keadaan galat dengan tombol Coba Lagi wajib ada.
+
+### Modal, feedback, dan detail
+
+- Semua modal: overlay `bg-gray-900/50`, `role="dialog"`, `aria-modal="true"`,
+  tutup dengan `Esc` dan klik overlay, atribut `x-cloak` + transisi, dark mode.
+- Header modal berisi judul + ikon silang (X) untuk menutup. **Jangan tampilkan
+  tombol "Tutup" di footer bila ikon X sudah ada** — footer kanan hanya untuk
+  aksi utama (mis. "Ubah" pada modal detail, "Simpan" pada form).
+- **Modal Detail** memakai format label–data halaman Profile: label kecil
+  `text-gray-500` di atas, nilai `font-medium` di bawah, tata letak vertikal,
+  tanpa kotak; tampilkan field yang relevan saja (mis. Tahun Akademik, Periode
+  Semester, Status). Tombol "Ubah" di footer kanan menutup detail lalu membuka
+  modal form edit.
+- Form tambah/ubah: validasi error per field dari respons 422, state tombol
+  simpan (disabled + label "Menyimpan..."), tutup hanya setelah sukses.
+- Konfirmasi hapus: sebutkan data yang akan dihapus dan sifat permanen; tampilkan
+  error server (mis. data aktif tidak boleh dihapus) di dalam modal.
+- Toast sukses/galat di kanan bawah (`fixed bottom-5 end-5`), hilang otomatis
+  ±3,5 detik.
+- Semua string UI lewat `lang/en.json` (`<modul>.*`), semua warna memakai token
+  tema + varian `dark:`, dan arah memakai properti logis (`ms-`/`me-`, `start-`/
+  `end-`) agar RTL tetap benar.
+
 ## Standar Halaman Login
 
 Halaman login di template ini adalah **desain standar yang sama untuk semua
@@ -273,3 +361,4 @@ login per project — yang diganti per project hanya branding-nya.
 | 2026-12-18   | Fitur **Kostumasi Dashboard** ditambahkan: mode kostumasi dengan drag-to-reorder, span kartu 1–4 kolom, sembunyikan kartu, Reset/Selesai, dan penyimpanan otomatis di `localStorage`. Semua dashboard berbasis template ini wajib memiliki fitur ini (standar di §4) |
 | 2026-12-18   | Auth sungguhan dipasang: login tervalidasi ke tabel `users` (kolom `app` = aplikasi → dashboard tujuan; akun pertama eAdmisi di-seed, kredensial tercatat di `README.md`), dashboard terproteksi middleware `auth`, dan captcha login menjadi ber-timer 30 detik (bar sisa waktu, auto-reload soal, verifikasi server). Tagline sidebar kini truncate rapi + tooltip hover |
 | 2026-12-18   | Dashboard role **calon mahasiswa** eAdmisi (`/calon/dashboard`, akun `eadmisi@user.com`) dibuat dari desain: banner progres biodata, kartu sambutan, tagihan kosong, jalur pendaftaran, alur stepper — dengan Kostumasi Dashboard. Popup "Lengkapi Biodata Singkat" muncul pada login pertama (Lewati → popover pengingat; Simpan → tersimpan di tabel `biodatas`). Menu sidebar & header user kini menyesuaikan role (standar di §4) |
+| 2026-12-18   | **Standar Halaman List Data (Tabel Infinite Scroll)** ditetapkan dari halaman Periode: toolbar + info jumlah data di atas tabel, area scroll sendiri dengan header sticky, infinite scroll 10 data/batch tanpa tombol manual, aksi baris & mass action, modal detail label–data, serta toast feedback. Wajib dipakai untuk semua halaman list data menu/modul baru |

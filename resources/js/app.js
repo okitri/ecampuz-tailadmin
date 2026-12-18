@@ -4,6 +4,8 @@ import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import "./bootstrap";
 import initCharts from "./components/chart";
+import registerPeriodeTable from "./components/periode-table";
+import registerProgramStudiTable from "./components/program-studi-table";
 import registerUi from "./ui";
 
 window.Alpine = Alpine;
@@ -55,6 +57,8 @@ Alpine.data("dropdown", () => ({
 }));
 
 registerUi(Alpine);
+registerPeriodeTable(Alpine);
+registerProgramStudiTable(Alpine);
 
 // Free ships English only: choosing a language only switches the layout direction (RTL for Arabic).
 Alpine.store("direction", {

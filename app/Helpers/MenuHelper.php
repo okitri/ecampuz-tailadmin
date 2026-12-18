@@ -21,8 +21,8 @@ class MenuHelper
             [
                 'title' => 'sidebar.groups.dataMaster',
                 'items' => [
-                    ['icon' => 'calendar', 'name' => 'sidebar.items.periode', 'path' => '#'],
-                    ['icon' => 'graduation-cap', 'name' => 'sidebar.items.programStudi', 'path' => '#'],
+                    ['icon' => 'calendar', 'name' => 'sidebar.items.periode', 'path' => '/periode'],
+                    ['icon' => 'graduation-cap', 'name' => 'sidebar.items.programStudi', 'path' => '/program-studi'],
                     ['icon' => 'route', 'name' => 'sidebar.items.jalurPendaftaran', 'path' => '#'],
                     ['icon' => 'file-text', 'name' => 'sidebar.items.formPendaftaran', 'path' => '#'],
                     ['icon' => 'file-check', 'name' => 'sidebar.items.syaratBerkas', 'path' => '#'],

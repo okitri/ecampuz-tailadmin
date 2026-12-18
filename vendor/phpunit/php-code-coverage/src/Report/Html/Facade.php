@@ -17,6 +17,7 @@ use function str_ends_with;
 use SebastianBergmann\CodeCoverage\CodeCoverage;
 use SebastianBergmann\CodeCoverage\FileCouldNotBeWrittenException;
 use SebastianBergmann\CodeCoverage\Node\Directory as DirectoryNode;
+use SebastianBergmann\CodeCoverage\Node\File as FileNode;
 use SebastianBergmann\CodeCoverage\Report\Thresholds;
 use SebastianBergmann\CodeCoverage\Util\Filesystem;
 use SebastianBergmann\Template\Exception;
@@ -41,16 +42,17 @@ final readonly class Facade
 
     public function process(CodeCoverage $coverage, string $target): void
     {
-        $target = $this->directory($target);
-        $report = $coverage->getReport();
-        $date   = date('D M j G:i:s T Y');
+        $target            = $this->directory($target);
+        $report            = $coverage->getReport();
+        $date              = date('D M j G:i:s T Y');
+        $hasBranchCoverage = $coverage->getData(true)->functionCoverage() !== [];
 
         $dashboard = new Dashboard(
             $this->templatePath,
             $this->generator,
             $date,
             $this->thresholds,
-            $coverage->collectsBranchAndPathCoverage(),
+            $hasBranchCoverage,
         );
 
         $directory = new Directory(
@@ -58,7 +60,7 @@ final readonly class Facade
             $this->generator,
             $date,
             $this->thresholds,
-            $coverage->collectsBranchAndPathCoverage(),
+            $hasBranchCoverage,
         );
 
         $file = new File(
@@ -66,7 +68,7 @@ final readonly class Facade
             $this->generator,
             $date,
             $this->thresholds,
-            $coverage->collectsBranchAndPathCoverage(),
+            $hasBranchCoverage,
         );
 
         $directory->render($report, $target . 'index.html');
@@ -80,7 +82,7 @@ final readonly class Facade
 
                 $directory->render($node, $target . $id . '/index.html');
                 $dashboard->render($node, $target . $id . '/dashboard.html');
-            } else {
+            } elseif ($node instanceof FileNode) {
                 $dir = dirname($target . $id);
 
                 Filesystem::createDirectory($dir);

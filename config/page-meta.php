@@ -61,6 +61,14 @@ return [
         'title' => 'Dashboard | eAdmisi',
         'description' => 'Dashboard eAdmisi — ringkasan pendaftar, keuangan formulir, antrean wawancara, dan prospek CRM.',
     ],
+    '/periode' => [
+        'title' => 'Periode | eAdmisi',
+        'description' => 'Data Master Periode eAdmisi — tahun akademik, periode semester, dan status aktif dengan tabel infinite scroll.',
+    ],
+    '/program-studi' => [
+        'title' => 'Program Studi | eAdmisi',
+        'description' => 'Data Master Program Studi eAdmisi — kode, nama program studi, jenjang, fakultas, dan status dengan tabel infinite scroll.',
+    ],
     '/signin' => [
         'title' => 'Masuk | eAdmisi',
         'description' => 'Masuk ke akun portal eAdmisi untuk melanjutkan proses pendaftaran/admisi.',
