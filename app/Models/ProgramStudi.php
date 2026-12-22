@@ -9,14 +9,25 @@ class ProgramStudi extends Model
 {
     public const JENJANGS = ['D3', 'S1', 'S2', 'S3'];
 
+    /** Pilihan field Program pada form (sesuaikan dengan program kampus bila berubah). */
+    public const PROGRAMS = ['Reguler', 'Kelas Karyawan', 'Internasional'];
+
+    /** Kelompok prodi untuk pengelompokan tes/CBT: Eksakta atau Non Eksakta. */
+    public const KELOMPOKS = ['Eksakta', 'Non Eksakta'];
+
     /** Jumlah data per batch pada infinite scroll tabel Program Studi. */
     public const PER_PAGE = 10;
 
     protected $fillable = [
         'kode',
+        'label_nim',
+        'label_no_pendaftaran',
         'nama',
+        'jurusan',
         'jenjang',
-        'fakultas',
+        'program',
+        'kelompok',
+        'passing_grade',
         'is_active',
     ];
 
@@ -24,6 +35,7 @@ class ProgramStudi extends Model
     {
         return [
             'is_active' => 'boolean',
+            'passing_grade' => 'integer',
         ];
     }
 
@@ -53,9 +65,14 @@ class ProgramStudi extends Model
             'id' => $this->id,
             'no' => $no,
             'kode' => $this->kode,
+            'label_nim' => $this->label_nim,
+            'label_no_pendaftaran' => $this->label_no_pendaftaran,
             'nama' => $this->nama,
+            'jurusan' => $this->jurusan,
             'jenjang' => $this->jenjang,
-            'fakultas' => $this->fakultas,
+            'program' => $this->program,
+            'kelompok' => $this->kelompok,
+            'passing_grade' => $this->passing_grade,
             'is_active' => (bool) $this->is_active,
             'status_label' => $this->statusLabel(),
         ];

@@ -73,7 +73,7 @@
                 </x-ui.button>
             </x-ui.dropdown-menu.trigger>
             <x-ui.dropdown-menu.content align="start" class="w-56 p-2">
-                @foreach (['kode' => __('programStudi.table.code'), 'nama' => __('programStudi.table.name'), 'jenjang' => __('programStudi.table.level'), 'fakultas' => __('programStudi.table.faculty'), 'status' => __('programStudi.table.status')] as $column => $label)
+                @foreach (['kode' => __('programStudi.table.code'), 'nama' => __('programStudi.table.name'), 'jenjang' => __('programStudi.table.level'), 'jurusan' => __('programStudi.table.jurusan'), 'status' => __('programStudi.table.status')] as $column => $label)
                     <div class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-gray-700 transition-colors select-none hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5" @click="columns.{{ $column }} = !columns.{{ $column }}">
                         <x-ui.checkbox ::checked="columns.{{ $column }}" class="pointer-events-none" aria-hidden="true" tabindex="-1" />
                         <span>{{ $label }}</span>
@@ -162,14 +162,14 @@
                             <span x-show="sort !== 'jenjang'"><x-svg.sort class="size-3.5 text-gray-400" /></span>
                         </button>
                     </th>
-                    <th class="{{ $thClass }}" x-show="columns.fakultas">
-                        <button type="button" class="inline-flex w-full items-center justify-between gap-1.5" @click="toggleSort('fakultas')">
-                            <span>{{ __('programStudi.table.faculty') }}</span>
-                            <span x-show="sort === 'fakultas'" x-cloak class="inline-flex text-brand-500">
+                    <th class="{{ $thClass }}" x-show="columns.jurusan">
+                        <button type="button" class="inline-flex w-full items-center justify-between gap-1.5" @click="toggleSort('jurusan')">
+                            <span>{{ __('programStudi.table.jurusan') }}</span>
+                            <span x-show="sort === 'jurusan'" x-cloak class="inline-flex text-brand-500">
                                 <x-svg.arrow-up x-show="direction === 'asc'" class="size-3.5" />
                                 <x-svg.arrow-down x-show="direction !== 'asc'" style="display: none;" class="size-3.5" />
                             </span>
-                            <span x-show="sort !== 'fakultas'"><x-svg.sort class="size-3.5 text-gray-400" /></span>
+                            <span x-show="sort !== 'jurusan'"><x-svg.sort class="size-3.5 text-gray-400" /></span>
                         </button>
                     </th>
                     <th class="{{ $thClass }}" x-show="columns.status">
@@ -195,7 +195,7 @@
                             <td class="{{ $tdClass }}" x-show="columns.kode"><span class="block h-4 w-14 animate-pulse rounded bg-gray-200 dark:bg-white/10"></span></td>
                             <td class="{{ $tdClass }}" x-show="columns.nama"><span class="block h-4 w-36 animate-pulse rounded bg-gray-200 dark:bg-white/10"></span></td>
                             <td class="{{ $tdClass }}" x-show="columns.jenjang"><span class="block h-4 w-10 animate-pulse rounded bg-gray-200 dark:bg-white/10"></span></td>
-                            <td class="{{ $tdClass }}" x-show="columns.fakultas"><span class="block h-4 w-32 animate-pulse rounded bg-gray-200 dark:bg-white/10"></span></td>
+                            <td class="{{ $tdClass }}" x-show="columns.jurusan"><span class="block h-4 w-32 animate-pulse rounded bg-gray-200 dark:bg-white/10"></span></td>
                             <td class="{{ $tdClass }}" x-show="columns.status"><span class="block h-5 w-16 animate-pulse rounded-full bg-gray-200 dark:bg-white/10"></span></td>
                         </tr>
                     @endfor
@@ -242,7 +242,7 @@
                         <td class="{{ $tdClass }}" x-show="columns.jenjang">
                             <span class="inline-flex h-5.5 items-center rounded-lg bg-brand-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-brand-600 dark:bg-brand-500/15 dark:text-brand-400" x-text="row.jenjang"></span>
                         </td>
-                        <td class="{{ $tdClass }}" x-show="columns.fakultas" x-text="row.fakultas"></td>
+                        <td class="{{ $tdClass }}" x-show="columns.jurusan" x-text="row.jurusan"></td>
                         <td class="{{ $tdClass }}" x-show="columns.status">
                             <span class="inline-flex h-5.5 items-center rounded-lg px-2 py-0.5 text-xs font-medium whitespace-nowrap"
                                 :class="row.is_active

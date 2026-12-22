@@ -241,6 +241,11 @@ test('mass delete hanya periode aktif ditolak dan ids kosong tidak valid', funct
         ->postJson('/periode/mass-delete', ['ids' => []])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('ids');
+});
+
+test('calon mahasiswa tidak dapat mass delete periode', function () {
+    $this->seed(PeriodeSeeder::class);
+    $active = Periode::query()->active()->firstOrFail();
 
     $this->actingAs($this->calon)
         ->postJson('/periode/mass-delete', ['ids' => [$active->id]])

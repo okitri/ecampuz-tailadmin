@@ -20,9 +20,12 @@ test('guest diarahkan ke signin dan calon mahasiswa ditolak', function () {
     $this->actingAs($this->calon)->getJson('/program-studi/data')->assertForbidden();
     $this->actingAs($this->calon)->postJson('/program-studi', [
         'kode' => '9999',
+        'label_nim' => 'TES',
         'nama' => 'Prodi Tes',
+        'jurusan' => 'Jurusan Tes',
         'jenjang' => 'S1',
-        'fakultas' => 'Fakultas Tes',
+        'program' => 'Reguler',
+        'kelompok' => 'Eksakta',
     ])->assertForbidden();
     $this->actingAs($this->calon)->postJson('/program-studi/mass-delete', ['ids' => [1]])->assertForbidden();
 });
@@ -36,7 +39,10 @@ test('admin dapat membuka halaman program studi', function () {
         ->assertSee(__('programStudi.table.code'))
         ->assertSee(__('programStudi.table.name'))
         ->assertSee(__('programStudi.table.level'))
-        ->assertSee(__('programStudi.table.faculty'))
+        ->assertSee(__('programStudi.table.jurusan'))
+        ->assertSee(__('programStudi.form.codeSection'))
+        ->assertSee(__('programStudi.form.labelNim'))
+        ->assertSee(__('programStudi.form.passingGrade'))
         ->assertSee(__('programStudi.table.status'))
         ->assertSee(__('programStudi.deleteSelected'))
         ->assertDontSee(__('programStudi.loadMore'));
@@ -102,39 +108,64 @@ test('pencarian, filter jenjang/status, dan sortir bekerja', function () {
 });
 
 test('admin dapat menambah program studi dan validasi duplikat/kode invalid ditolak', function () {
+    $payload = [
+        'kode' => '2001',
+        'label_nim' => 'ti',
+        'label_no_pendaftaran' => 'df',
+        'nama' => 'Teknik Robotika',
+        'jurusan' => 'Jurusan Teknik',
+        'jenjang' => 'S1',
+        'program' => 'Reguler',
+        'kelompok' => 'Eksakta',
+        'passing_grade' => 80,
+        'is_active' => true,
+    ];
+
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [
-            'kode' => '2001',
-            'nama' => 'Teknik Robotika',
-            'jenjang' => 'S1',
-            'fakultas' => 'Fakultas Teknik',
-            'is_active' => true,
-        ])
+        ->postJson('/program-studi', $payload)
         ->assertCreated()
         ->assertJsonPath('program_studi.kode', '2001')
-        ->assertJsonPath('program_studi.jenjang', 'S1');
+        ->assertJsonPath('program_studi.label_nim', 'TI')
+        ->assertJsonPath('program_studi.label_no_pendaftaran', 'DF')
+        ->assertJsonPath('program_studi.jenjang', 'S1')
+        ->assertJsonPath('program_studi.jurusan', 'Jurusan Teknik')
+        ->assertJsonPath('program_studi.program', 'Reguler')
+        ->assertJsonPath('program_studi.kelompok', 'Eksakta')
+        ->assertJsonPath('program_studi.passing_grade', 80);
 
     expect(ProgramStudi::query()->where('kode', '2001')->exists())->toBeTrue();
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [
-            'kode' => '2001',
-            'nama' => 'Duplikat',
-            'jenjang' => 'S1',
-            'fakultas' => 'Fakultas Teknik',
-        ])
+        ->postJson('/program-studi', [...$payload, 'nama' => 'Duplikat'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode');
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [
-            'kode' => '2002',
-            'nama' => 'Jenjang Salah',
-            'jenjang' => 'S4',
-            'fakultas' => 'Fakultas Teknik',
-        ])
+        ->postJson('/program-studi', [...$payload, 'kode' => '2002', 'jenjang' => 'S4'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('jenjang');
+
+    // Kode dengan spasi, passing grade di luar rentang, dan label NIM kosong ditolak.
+    $this->actingAs($this->admin)
+        ->postJson('/program-studi', [...$payload, 'kode' => 'TI 01'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('kode');
+
+    $this->actingAs($this->admin)
+        ->postJson('/program-studi', [...$payload, 'kode' => '2003', 'label_nim' => ''])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('label_nim');
+
+    $this->actingAs($this->admin)
+        ->postJson('/program-studi', [...$payload, 'kode' => '2004', 'passing_grade' => 101])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('passing_grade');
+
+    // Passing grade kosong/0 disimpan null (fallback jalur).
+    $this->actingAs($this->admin)
+        ->postJson('/program-studi', [...$payload, 'kode' => '2005', 'passing_grade' => 0])
+        ->assertCreated()
+        ->assertJsonPath('program_studi.passing_grade', null);
 });
 
 test('admin dapat mengubah, menghapus, dan mass delete program studi', function () {
@@ -144,9 +175,14 @@ test('admin dapat mengubah, menghapus, dan mass delete program studi', function 
     $this->actingAs($this->admin)
         ->putJson("/program-studi/{$target->id}", [
             'kode' => '1101',
+            'label_nim' => 'TI',
+            'label_no_pendaftaran' => null,
             'nama' => 'Teknik Informatika (Ubah)',
+            'jurusan' => 'Jurusan Teknik',
             'jenjang' => 'S1',
-            'fakultas' => 'Fakultas Teknik',
+            'program' => 'Reguler',
+            'kelompok' => 'Non Eksakta',
+            'passing_grade' => 75,
             'is_active' => false,
         ])
         ->assertOk()

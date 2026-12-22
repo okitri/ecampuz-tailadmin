@@ -14,7 +14,7 @@ use Illuminate\View\View;
 class ProgramStudiController extends Controller
 {
     /** Kolom yang boleh diurutkan lewat header tabel. */
-    private const SORTABLE = ['id', 'kode', 'nama', 'jenjang', 'fakultas', 'status'];
+    private const SORTABLE = ['id', 'kode', 'nama', 'jenjang', 'jurusan', 'status'];
 
     /**
      * Halaman Program Studi hanya untuk admin eAdmisi. Dicek per action agar
@@ -59,7 +59,8 @@ class ProgramStudiController extends Controller
                 $query->where('kode', 'like', "%{$search}%")
                     ->orWhere('nama', 'like', "%{$search}%")
                     ->orWhere('jenjang', 'like', "%{$search}%")
-                    ->orWhere('fakultas', 'like', "%{$search}%");
+                    ->orWhere('jurusan', 'like', "%{$search}%")
+                    ->orWhere('label_nim', 'like', "%{$search}%");
             });
         }
 
@@ -191,19 +192,35 @@ class ProgramStudiController extends Controller
                 'required',
                 'string',
                 'max:20',
+                'regex:/^[A-Za-z0-9]+$/',
                 Rule::unique('program_studis', 'kode')->ignore($programStudi?->getKey()),
             ],
+            'label_nim' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9]+$/'],
+            'label_no_pendaftaran' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9]+$/'],
             'nama' => ['required', 'string', 'max:150'],
+            'jurusan' => ['required', 'string', 'max:150'],
             'jenjang' => ['required', Rule::in(ProgramStudi::JENJANGS)],
-            'fakultas' => ['required', 'string', 'max:150'],
+            'program' => ['required', Rule::in(ProgramStudi::PROGRAMS)],
+            'kelompok' => ['required', Rule::in(ProgramStudi::KELOMPOKS)],
+            'passing_grade' => ['nullable', 'integer', 'min:0', 'max:100'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $passingGrade = isset($validated['passing_grade']) ? (int) $validated['passing_grade'] : null;
+
         return [
             'kode' => strtoupper(trim($validated['kode'])),
+            'label_nim' => strtoupper(trim($validated['label_nim'])),
+            'label_no_pendaftaran' => ! empty($validated['label_no_pendaftaran'] ?? null)
+                ? strtoupper(trim($validated['label_no_pendaftaran']))
+                : null,
             'nama' => trim($validated['nama']),
+            'jurusan' => trim($validated['jurusan']),
             'jenjang' => $validated['jenjang'],
-            'fakultas' => trim($validated['fakultas']),
+            'program' => $validated['program'],
+            'kelompok' => $validated['kelompok'],
+            // Kosong/0 berarti fallback ke passing grade jalur.
+            'passing_grade' => $passingGrade ?: null,
             'is_active' => (bool) ($validated['is_active'] ?? true),
         ];
     }

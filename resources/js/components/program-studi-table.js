@@ -29,7 +29,7 @@ export default function registerProgramStudiTable(Alpine) {
             kode: true,
             nama: true,
             jenjang: true,
-            fakultas: true,
+            jurusan: true,
             status: true,
         },
         selected: {},
@@ -37,7 +37,18 @@ export default function registerProgramStudiTable(Alpine) {
         // --- State modal -------------------------------------------------
         showForm: false,
         editing: null,
-        form: { kode: "", nama: "", jenjang: "S1", fakultas: "", is_active: true },
+        form: {
+            kode: "",
+            label_nim: "",
+            label_no_pendaftaran: "",
+            nama: "",
+            jurusan: "",
+            jenjang: "",
+            program: "",
+            kelompok: "Eksakta",
+            passing_grade: "",
+            is_active: true,
+        },
         formErrors: {},
         formError: "",
         formSaving: false,
@@ -294,9 +305,24 @@ export default function registerProgramStudiTable(Alpine) {
         },
 
         // --- Modal form (tambah / ubah) -----------------------------------
+        blankForm() {
+            return {
+                kode: "",
+                label_nim: "",
+                label_no_pendaftaran: "",
+                nama: "",
+                jurusan: "",
+                jenjang: "",
+                program: "",
+                kelompok: "Eksakta",
+                passing_grade: "",
+                is_active: true,
+            };
+        },
+
         openCreate() {
             this.editing = null;
-            this.form = { kode: "", nama: "", jenjang: "S1", fakultas: "", is_active: true };
+            this.form = this.blankForm();
             this.formErrors = {};
             this.formError = "";
             this.showForm = true;
@@ -306,11 +332,16 @@ export default function registerProgramStudiTable(Alpine) {
         openEdit(row) {
             this.editing = row;
             this.form = {
-                kode: row.kode,
-                nama: row.nama,
-                jenjang: row.jenjang,
-                fakultas: row.fakultas,
-                is_active: row.is_active,
+                kode: row.kode ?? "",
+                label_nim: row.label_nim ?? "",
+                label_no_pendaftaran: row.label_no_pendaftaran ?? "",
+                nama: row.nama ?? "",
+                jurusan: row.jurusan ?? "",
+                jenjang: row.jenjang ?? "",
+                program: row.program ?? "",
+                kelompok: row.kelompok ?? "Eksakta",
+                passing_grade: row.passing_grade ?? "",
+                is_active: row.is_active ?? true,
             };
             this.formErrors = {};
             this.formError = "";
@@ -340,9 +371,20 @@ export default function registerProgramStudiTable(Alpine) {
                 : this.urls.store;
 
             try {
+                const payloadBody = {
+                    ...this.form,
+                    label_no_pendaftaran:
+                        this.form.label_no_pendaftaran?.trim() || null,
+                    passing_grade:
+                        this.form.passing_grade === "" ||
+                        this.form.passing_grade === null
+                            ? null
+                            : Number(this.form.passing_grade),
+                };
+
                 const { response, payload } = await this.requestJson(url, {
                     method: isEdit ? "PUT" : "POST",
-                    body: JSON.stringify(this.form),
+                    body: JSON.stringify(payloadBody),
                     headers: { "Content-Type": "application/json" },
                 });
 
@@ -475,9 +517,9 @@ export default function registerProgramStudiTable(Alpine) {
                 );
                 if (!response.ok) throw new Error("export-failed");
 
-                const headers = ["No", "Kode", "Program Studi", "Jenjang", "Fakultas", "Status"];
+                const headers = ["No", "Kode", "Program Studi", "Jenjang", "Jurusan", "Status"];
                 const lines = (payload.data ?? []).map((row) =>
-                    [row.no, row.kode, row.nama, row.jenjang, row.fakultas, row.status_label]
+                    [row.no, row.kode, row.nama, row.jenjang, row.jurusan, row.status_label]
                         .map((value) => `"${String(value).replaceAll('"', '""')}"`)
                         .join(","),
                 );
