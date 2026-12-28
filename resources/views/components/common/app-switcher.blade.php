@@ -1,0 +1,56 @@
+{{--
+    App switcher sidebar — tampil di samping logo saat sidebar terbuka/hover.
+    Hanya untuk role multi-modul (modules > 1); role tunggal tetap logo biasa.
+    Brand yang ditampilkan mengikuti modul yang sedang dibuka dari path
+    (espmi* = eSPMI, selainnya eAdmisi), fallback ke modul role aktif.
+    Klik item membuka dashboard modulnya. Definisimodul dibaca dari
+    AppsController::modules() agar konsisten dengan halaman /apps.
+--}}
+@php
+    $user = auth()->user();
+    $modules = $user && ($user->isAdministrator() || count($user->modules()) > 1)
+        ? app(\App\Http\Controllers\AppsController::class)->modules()
+        : [];
+    $modules = collect($modules)->filter(fn (array $m) => $user?->hasModuleAccess($m['key']))->values()->all();
+    $currentKey = request()->is('espmi*') ? 'espmi' : 'eadmisi';
+    $current = collect($modules)->firstWhere('key', $currentKey) ?? ($modules[0] ?? null);
+@endphp
+
+@if ($current)
+    <x-ui.dropdown-menu>
+        <x-ui.dropdown-menu.trigger class="group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-1 text-start transition-colors hover:bg-gray-50 dark:hover:bg-white/5">
+            <img src="/assets/images/logo/logo-app.png" alt="{{ $current['name'] }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
+            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="min-w-0 flex-1">
+                <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ $current['name'] }}</span>
+                <span class="block truncate text-xs leading-tight text-gray-500 dark:text-gray-400">{{ $current['tagline'] }}</span>
+            </span>
+            <x-svg.chevrons-up-down x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="size-4 shrink-0 text-gray-400 transition-colors group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300" />
+        </x-ui.dropdown-menu.trigger>
+
+        <x-ui.dropdown-menu.content align="start" side="bottom" :side-offset="6" class="w-60 p-2">
+            <p class="px-2.5 pt-1.5 pb-2 text-xs font-medium tracking-wide text-gray-400 uppercase dark:text-gray-500">{{ __('apps.activeModulesTitle') }}</p>
+
+            @foreach ($modules as $module)
+                @php $isActive = $module['key'] === $currentKey; @endphp
+                <x-ui.dropdown-menu.item to="{{ $module['path'] }}"
+                    class="{{ $isActive ? 'bg-brand-50 dark:bg-brand-500/15' : '' }}">
+                    <img src="/assets/images/logo/logo-app.png" alt="{{ $module['name'] }}" width="32" height="32" class="size-8 shrink-0 rounded-lg object-cover" />
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-medium {{ $isActive ? 'text-brand-600 dark:text-brand-400' : 'text-gray-700 dark:text-gray-300' }}">{{ $module['name'] }}</span>
+                        <span class="block truncate text-xs text-gray-400 dark:text-gray-500">{{ $module['tagline'] }}</span>
+                    </span>
+                    @if ($isActive)
+                        <x-svg.check class="size-4 shrink-0 text-brand-500" />
+                    @endif
+                </x-ui.dropdown-menu.item>
+            @endforeach
+
+            <x-ui.dropdown-menu.separator class="my-1.5" />
+
+            <x-ui.dropdown-menu.item to="{{ route('apps.index') }}" class="text-gray-500 dark:text-gray-400">
+                <x-svg.layout-grid class="size-4" />
+                {{ __('apps.allModules') }}
+            </x-ui.dropdown-menu.item>
+        </x-ui.dropdown-menu.content>
+    </x-ui.dropdown-menu>
+@endif

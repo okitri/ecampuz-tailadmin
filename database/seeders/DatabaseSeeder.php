@@ -13,13 +13,39 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Akun per aplikasi — daftar kredensial demo tercatat di README.md.
+        // Login berbasis role — daftar kredensial demo tercatat di README.md.
         User::updateOrCreate(
             ['email' => 'eadmisi@admin.com'],
             [
                 'name' => 'Admin eAdmisi',
                 'password' => 'ecampuz^_^',
                 'app' => 'eadmisi',
+                'role' => User::ROLE_ADMIN,
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Admin Admisi: multi-role (Admin Admisi + Admin SPMI) via menu Ubah Peran.
+        User::updateOrCreate(
+            ['email' => 'admin.akademik@ecampuz.com'],
+            [
+                'name' => 'Rohmadi Anwar',
+                'password' => 'ecampuz^_^',
+                'app' => 'eadmisi',
+                'role' => User::ROLE_ADMIN_ADMISI,
+                'roles' => [User::ROLE_ADMIN_ADMISI, User::ROLE_ADMIN_SPMI],
+                'email_verified_at' => now(),
+            ]
+        );
+
+        // Administrator tenant (paket eCampuz NOVA Plus): showcase katalog penuh.
+        User::updateOrCreate(
+            ['email' => 'admin.admin@ecampuz.com'],
+            [
+                'name' => 'Saktiawan Sinaga',
+                'password' => 'ecampuz^_^',
+                'app' => 'eadmisi',
+                'role' => User::ROLE_ADMINISTRATOR,
                 'email_verified_at' => now(),
             ]
         );

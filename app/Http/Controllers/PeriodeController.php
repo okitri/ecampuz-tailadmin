@@ -23,7 +23,7 @@ class PeriodeController extends Controller
      */
     private function ensureAdmin(): void
     {
-        abort_unless(Auth::user()?->role === 'admin', 403);
+        abort_unless(Auth::user()?->isEadmisiAdmin(), 403);
     }
 
     public function index(): View

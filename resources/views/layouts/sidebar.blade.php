@@ -56,18 +56,27 @@
     }"
     @mouseenter="if (!$store.sidebar.isExpanded) $store.sidebar.setHovered(true)"
     @mouseleave="$store.sidebar.setHovered(false)">
-    <!-- Logo Section -->
+    <!-- Logo Section: app switcher untuk role multi-modul, logo biasa untuk role tunggal -->
     <div class="flex items-center gap-3 px-1 pt-6 pb-5" :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'justify-center px-0' : ''">
-        <a href="/" class="flex min-w-0 items-center gap-3">
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-xl leading-none font-bold text-white shadow-theme-xs">{{ \Illuminate\Support\Str::substr(__('login.appName'), 0, 1) }}</span>
-            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="min-w-0">
-                <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ __('login.appName') }}</span>
-                <span class="group relative block min-w-0">
-                    <span class="block truncate text-xs leading-tight text-gray-500 dark:text-gray-400">{{ __('login.appTagline') }}</span>
-                    <span class="pointer-events-none absolute start-0 top-full z-50 mt-1.5 hidden rounded-md bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-theme-sm group-hover:block dark:bg-white dark:text-gray-900">{{ __('login.appTagline') }}</span>
+        @if (auth()->user() && (auth()->user()->isAdministrator() || count(auth()->user()->modules()) > 1))
+            <x-common.app-switcher />
+        @else
+            @php
+                $isEspmi = request()->is('espmi*');
+                $brandName = $isEspmi ? __('apps.espmi.name') : __('login.appName');
+                $brandTagline = $isEspmi ? __('apps.espmi.tagline') : __('login.appTagline');
+            @endphp
+            <a href="/" class="flex min-w-0 items-center gap-3">
+                <img src="/assets/images/logo/logo-app.png" alt="{{ $brandName }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
+                <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="min-w-0">
+                    <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ $brandName }}</span>
+                    <span class="group relative block min-w-0">
+                        <span class="block truncate text-xs leading-tight text-gray-500 dark:text-gray-400">{{ $brandTagline }}</span>
+                        <span class="pointer-events-none absolute start-0 top-full z-50 mt-1.5 hidden rounded-md bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-theme-sm group-hover:block dark:bg-white dark:text-gray-900">{{ $brandTagline }}</span>
+                    </span>
                 </span>
-            </span>
-        </a>
+            </a>
+        @endif
     </div>
 
     <!-- Sidebar search -->

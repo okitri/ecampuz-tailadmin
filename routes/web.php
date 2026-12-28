@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\AppsController;
+use App\Http\Controllers\EportalController;
+use App\Http\Controllers\EspmiController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\ProgramStudiController;
 use Illuminate\Http\Request;
@@ -12,17 +16,29 @@ Route::get('/', function () {
         return redirect()->route('signin');
     }
 
-    return redirect(Auth::user()->role === 'calon-mahasiswa' ? '/calon/dashboard' : '/dashboard');
+    // Beranda ditentukan role: multi-modul -> pemilih modul, calon -> dashboard
+    // calon, admin -> dashboard eAdmisi.
+    return redirect(Auth::user()->homePath());
 })->name('home');
 
-Route::get('/dashboard', function () {
-    abort_unless(Auth::user()->role === 'admin', 403);
+Route::get('/eadmisi/dashboard', function () {
+    abort_unless(Auth::user()->isEadmisiAdmin(), 403);
 
     return view('pages.dashboard.index', ['title' => 'Dashboard']);
 })->middleware('auth')->name('dashboard');
 
+// Pemilih modul setelah login (App Showcase) — khusus role multi-modul.
+Route::get('/apps', [AppsController::class, 'index'])->middleware('auth')->name('apps.index');
+
+// Dashboard modul ePortal — khusus role dengan akses modul eportal.
+Route::get('/eportal/dashboard', [EportalController::class, 'dashboard'])->middleware('auth')->name('eportal.dashboard');
+
+// Dashboard modul eSPMI — khusus role dengan akses modul espmi (administrator).
+Route::get('/espmi/dashboard', [EspmiController::class, 'dashboard'])->middleware('auth')->name('espmi.dashboard');
+
+// Modul eAdmisi — setiap modul punya prefix path/folder sendiri (/eadmisi/...).
 // Data Master eAdmisi (admin) — Periode dengan tabel infinite scroll (10 data/batch).
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->prefix('eadmisi')->group(function () {
     Route::get('/periode', [PeriodeController::class, 'index'])->name('periode.index');
     Route::get('/periode/data', [PeriodeController::class, 'data'])->name('periode.data');
     Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
@@ -33,7 +49,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Data Master eAdmisi (admin) — Program Studi dengan tabel infinite scroll.
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->prefix('eadmisi')->group(function () {
     Route::get('/program-studi', [ProgramStudiController::class, 'index'])->name('program-studi.index');
     Route::get('/program-studi/data', [ProgramStudiController::class, 'data'])->name('program-studi.data');
     Route::post('/program-studi', [ProgramStudiController::class, 'store'])->name('program-studi.store');
@@ -172,12 +188,9 @@ Route::post('/signin', function (Request $request) {
 
     $request->session()->regenerate();
 
-    // Multi-app + role: aplikasi & role akun menentukan dashboard tujuan.
+    // Login berbasis role: tujuan ditentukan role akun (lihat User::homePath).
     $user = Auth::user();
-    $target = match (true) {
-        $user->app === 'eadmisi' && $user->role === 'calon-mahasiswa' => '/calon/dashboard',
-        default => '/dashboard',
-    };
+    $target = $user->homePath();
 
     // Dashboard sesuai role selalu menang atas intended URL (mis. guest
     // membuka /dashboard lalu login sebagai calon tidak boleh nyasar ke 403).
@@ -200,6 +213,9 @@ Route::post('/signin', function (Request $request) {
 Route::get('/signup', function () {
     return view('pages.auth.signup', ['title' => 'Sign Up']);
 })->name('signup');
+
+// Ganti peran aktif — satu user bisa memiliki lebih dari satu role (menu Ubah Peran).
+Route::post('/switch-role', [RoleController::class, 'switch'])->middleware('auth')->name('role.switch');
 
 Route::post('/logout', function (Request $request) {
     Auth::logout();

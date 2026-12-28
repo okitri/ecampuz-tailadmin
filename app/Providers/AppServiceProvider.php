@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
         // Label pill "Periode Aktif" di header mengikuti periode aktif di database.
         // Dibungkus try/catch: header tidak boleh gagal hanya karena tabel
         // periodes belum dimigrasi (mis. database SQLite belum dibuat).
-        View::composer('layouts.app-header', function ($view) {
+        View::composer(['layouts.app-header', 'layouts.showcase'], function ($view) {
             $label = __('header.activePeriod');
 
             try {

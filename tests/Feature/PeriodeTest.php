@@ -25,16 +25,16 @@ function makePeriodes(int $count): void
 }
 
 test('guest diarahkan ke signin dan calon mahasiswa ditolak', function () {
-    $this->get('/periode')->assertRedirect(route('signin'));
-    $this->getJson('/periode/data')->assertStatus(401);
+    $this->get('/eadmisi/periode')->assertRedirect(route('signin'));
+    $this->getJson('/eadmisi/periode/data')->assertStatus(401);
 
-    $this->actingAs($this->calon)->get('/periode')->assertForbidden();
-    $this->actingAs($this->calon)->getJson('/periode/data')->assertForbidden();
+    $this->actingAs($this->calon)->get('/eadmisi/periode')->assertForbidden();
+    $this->actingAs($this->calon)->getJson('/eadmisi/periode/data')->assertForbidden();
 });
 
 test('admin dapat membuka halaman periode', function () {
     $this->actingAs($this->admin)
-        ->get('/periode')
+        ->get('/eadmisi/periode')
         ->assertOk()
         ->assertSee(__('periode.title'))
         ->assertSee(__('periode.add'))
@@ -49,7 +49,7 @@ test('data dimuat 10 per batch dengan meta paginasi', function () {
     makePeriodes(12);
 
     $page1 = $this->actingAs($this->admin)
-        ->getJson('/periode/data?page=1')
+        ->getJson('/eadmisi/periode/data?page=1')
         ->assertOk()
         ->json();
 
@@ -61,7 +61,7 @@ test('data dimuat 10 per batch dengan meta paginasi', function () {
         ->and($page1['meta']['has_more'])->toBeTrue();
 
     $page2 = $this->actingAs($this->admin)
-        ->getJson('/periode/data?page=2')
+        ->getJson('/eadmisi/periode/data?page=2')
         ->assertOk()
         ->json();
 
@@ -77,7 +77,7 @@ test('data dimuat 10 per batch dengan meta paginasi', function () {
 test('urutan default mengikuti desain dan hanya satu periode aktif', function () {
     $this->seed(PeriodeSeeder::class);
 
-    $response = $this->actingAs($this->admin)->getJson('/periode/data?page=1')->assertOk()->json();
+    $response = $this->actingAs($this->admin)->getJson('/eadmisi/periode/data?page=1')->assertOk()->json();
 
     expect($response['data'][0]['tahun_akademik'])->toBe('2026/2027')
         ->and($response['data'][0]['semester'])->toBe('Ganjil')
@@ -96,7 +96,7 @@ test('pencarian dan filter semester/status menyaring data', function () {
         ->update(['is_active' => true]);
 
     $search = $this->actingAs($this->admin)
-        ->getJson('/periode/data?q=2025')
+        ->getJson('/eadmisi/periode/data?q=2025')
         ->assertOk()
         ->json();
     // "2025" cocok dengan 2025/2026 dan 2024/2025 (tahun kedua).
@@ -104,13 +104,13 @@ test('pencarian dan filter semester/status menyaring data', function () {
         ->toBe(['2025/2026', '2024/2025']);
 
     $ganjil = $this->actingAs($this->admin)
-        ->getJson('/periode/data?semester=Ganjil&per_page=all')
+        ->getJson('/eadmisi/periode/data?semester=Ganjil&per_page=all')
         ->assertOk()
         ->json();
     expect(collect($ganjil['data'])->pluck('semester')->unique()->all())->toBe(['Ganjil']);
 
     $aktif = $this->actingAs($this->admin)
-        ->getJson('/periode/data?status=aktif')
+        ->getJson('/eadmisi/periode/data?status=aktif')
         ->assertOk()
         ->json();
     expect($aktif['data'])->toHaveCount(1)
@@ -121,7 +121,7 @@ test('sortir tahun akademik naik mengembalikan data terlama lebih dulu', functio
     $this->seed(PeriodeSeeder::class);
 
     $response = $this->actingAs($this->admin)
-        ->getJson('/periode/data?sort=tahun_akademik&direction=asc')
+        ->getJson('/eadmisi/periode/data?sort=tahun_akademik&direction=asc')
         ->assertOk()
         ->json();
 
@@ -130,7 +130,7 @@ test('sortir tahun akademik naik mengembalikan data terlama lebih dulu', functio
 
 test('admin dapat menambah periode dan duplikat ditolak', function () {
     $this->actingAs($this->admin)
-        ->postJson('/periode', [
+        ->postJson('/eadmisi/periode', [
             'tahun_akademik' => '2030/2031',
             'semester' => 'Ganjil',
             'is_active' => false,
@@ -141,7 +141,7 @@ test('admin dapat menambah periode dan duplikat ditolak', function () {
     expect(Periode::query()->where('tahun_akademik', '2030/2031')->exists())->toBeTrue();
 
     $this->actingAs($this->admin)
-        ->postJson('/periode', [
+        ->postJson('/eadmisi/periode', [
             'tahun_akademik' => '2030/2031',
             'semester' => 'Ganjil',
         ])
@@ -149,7 +149,7 @@ test('admin dapat menambah periode dan duplikat ditolak', function () {
         ->assertJsonValidationErrors('tahun_akademik');
 
     $this->actingAs($this->admin)
-        ->postJson('/periode', [
+        ->postJson('/eadmisi/periode', [
             'tahun_akademik' => '2030/2032',
             'semester' => 'Genap',
         ])
@@ -161,7 +161,7 @@ test('menyimpan sebagai aktif menonaktifkan periode aktif lain', function () {
     $this->seed(PeriodeSeeder::class);
 
     $this->actingAs($this->admin)
-        ->postJson('/periode', [
+        ->postJson('/eadmisi/periode', [
             'tahun_akademik' => '2030/2031',
             'semester' => 'Genap',
             'is_active' => true,
@@ -177,7 +177,7 @@ test('admin dapat mengubah, mengaktifkan, dan menghapus periode', function () {
     $target = Periode::query()->where('tahun_akademik', '2026/2027')->firstOrFail();
 
     $this->actingAs($this->admin)
-        ->putJson("/periode/{$target->id}", [
+        ->putJson("/eadmisi/periode/{$target->id}", [
             'tahun_akademik' => '2026/2027',
             'semester' => 'Genap',
             'is_active' => false,
@@ -186,7 +186,7 @@ test('admin dapat mengubah, mengaktifkan, dan menghapus periode', function () {
         ->assertJsonPath('periode.semester', 'Genap');
 
     $this->actingAs($this->admin)
-        ->postJson("/periode/{$target->id}/activate")
+        ->postJson("/eadmisi/periode/{$target->id}/activate")
         ->assertOk()
         ->assertJsonPath('periode.is_active', true);
 
@@ -195,12 +195,12 @@ test('admin dapat mengubah, mengaktifkan, dan menghapus periode', function () {
 
     // Periode aktif tidak boleh dihapus.
     $this->actingAs($this->admin)
-        ->deleteJson("/periode/{$target->id}")
+        ->deleteJson("/eadmisi/periode/{$target->id}")
         ->assertUnprocessable();
 
     $inactive = Periode::query()->whereKeyNot($target->id)->firstOrFail();
     $this->actingAs($this->admin)
-        ->deleteJson("/periode/{$inactive->id}")
+        ->deleteJson("/eadmisi/periode/{$inactive->id}")
         ->assertOk();
 
     expect(Periode::query()->find($inactive->id))->toBeNull();
@@ -213,7 +213,7 @@ test('mass delete menghapus yang nonaktif dan melewati periode aktif', function 
     $inactiveIds = Periode::query()->inactive()->limit(2)->pluck('id')->all();
 
     $response = $this->actingAs($this->admin)
-        ->postJson('/periode/mass-delete', [
+        ->postJson('/eadmisi/periode/mass-delete', [
             'ids' => [$active->id, ...$inactiveIds],
         ])
         ->assertOk()
@@ -231,14 +231,14 @@ test('mass delete hanya periode aktif ditolak dan ids kosong tidak valid', funct
     $active = Periode::query()->active()->firstOrFail();
 
     $this->actingAs($this->admin)
-        ->postJson('/periode/mass-delete', ['ids' => [$active->id]])
+        ->postJson('/eadmisi/periode/mass-delete', ['ids' => [$active->id]])
         ->assertUnprocessable()
         ->assertJsonPath('message', __('periode.messages.massDeleteActiveOnly'));
 
     expect(Periode::query()->find($active->id))->not->toBeNull();
 
     $this->actingAs($this->admin)
-        ->postJson('/periode/mass-delete', ['ids' => []])
+        ->postJson('/eadmisi/periode/mass-delete', ['ids' => []])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('ids');
 });
@@ -248,6 +248,6 @@ test('calon mahasiswa tidak dapat mass delete periode', function () {
     $active = Periode::query()->active()->firstOrFail();
 
     $this->actingAs($this->calon)
-        ->postJson('/periode/mass-delete', ['ids' => [$active->id]])
+        ->postJson('/eadmisi/periode/mass-delete', ['ids' => [$active->id]])
         ->assertForbidden();
 });

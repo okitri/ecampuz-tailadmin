@@ -9,13 +9,13 @@
 
         <span class="me-1 hidden text-start sm:block">
             <span class="block text-sm leading-tight font-semibold text-gray-800 dark:text-white/90">{{ auth()->user()?->name }}</span>
-            <span class="block text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()?->role === 'calon-mahasiswa' ? __('header.userRoleCalon') : __('header.userRole') }}</span>
+            <span class="block text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()?->roleLabel() }}</span>
         </span>
 
         <x-svg.chevron-down class="size-5 text-gray-500 duration-200 dark:text-gray-400" x-bind:class="open ? 'rotate-180' : 'rotate-0'" />
     </x-ui.dropdown-menu.trigger>
 
-    <x-ui.dropdown-menu.content align="end" :side-offset="12" class="w-65 p-3">
+    <x-ui.dropdown-menu.content align="end" :side-offset="12" class="w-72 p-3">
         <div class="px-3 py-2">
             <span class="block text-sm font-medium text-gray-700 dark:text-gray-400">{{ auth()->user()?->name }}</span>
             <span class="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">{{ auth()->user()?->email }}</span>
@@ -31,11 +31,6 @@
         <x-ui.dropdown-menu.item to="/profile">
             <x-svg.gear class="size-6" />
             {{ __('userDropdown.accountSettings') }}
-        </x-ui.dropdown-menu.item>
-
-        <x-ui.dropdown-menu.item to="/profile">
-            <x-svg.info-circle class="size-6" />
-            {{ __('userDropdown.support') }}
         </x-ui.dropdown-menu.item>
 
         <x-ui.dropdown-menu.sub>
@@ -68,6 +63,36 @@
                 </template>
             </x-ui.dropdown-menu.sub-content>
         </x-ui.dropdown-menu.sub>
+
+        @if (auth()->user() && count(auth()->user()->allRoles()) > 1)
+            <x-ui.dropdown-menu.sub>
+                <x-ui.dropdown-menu.sub-trigger>
+                    <x-svg.user-switch class="size-6" />
+                    <span>{{ __('userDropdown.switchRole') }}</span>
+                    <x-ui.badge variant="light" color="gray" size="sm" class="ms-auto me-1 h-auto gap-1.5 border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium whitespace-nowrap text-gray-700 text-shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-300 dark:text-shadow-none">
+                        {{ auth()->user()->roleLabel() }}
+                    </x-ui.badge>
+                </x-ui.dropdown-menu.sub-trigger>
+
+                <x-ui.dropdown-menu.sub-content class="w-56 p-2">
+                    @foreach (auth()->user()->allRoles() as $role)
+                        @php $isActiveRole = $role === auth()->user()->activeRole(); @endphp
+                        <form method="POST" action="{{ route('role.switch') }}" class="contents">
+                            @csrf
+                            <input type="hidden" name="role" value="{{ $role }}" />
+                            <x-ui.dropdown-menu.item
+                                class="flex items-center justify-between gap-2 {{ $isActiveRole ? 'bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400' : '' }}"
+                                x-on:click.capture="$el.closest('form').requestSubmit()">
+                                <span class="flex items-center gap-2">
+                                    <span class="size-1.5 shrink-0 rounded-full transition-opacity {{ $isActiveRole ? 'bg-brand-500' : 'opacity-0' }}"></span>
+                                    <span class="truncate">{{ auth()->user()->roleLabelFor($role) }}</span>
+                                </span>
+                            </x-ui.dropdown-menu.item>
+                        </form>
+                    @endforeach
+                </x-ui.dropdown-menu.sub-content>
+            </x-ui.dropdown-menu.sub>
+        @endif
 
         <x-ui.dropdown-menu.separator />
 

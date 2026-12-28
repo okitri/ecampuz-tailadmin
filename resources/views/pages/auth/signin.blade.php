@@ -4,10 +4,10 @@
     <div class="relative flex min-h-screen flex-col bg-brand-25 dark:bg-gray-900">
         {{-- Brand (top-left) --}}
         <div class="absolute start-5 top-5 z-10 flex items-center gap-3 sm:start-8 sm:top-8">
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-xl leading-none font-bold text-white shadow-theme-xs">{{ \Illuminate\Support\Str::substr(__('login.appName'), 0, 1) }}</span>
+            <img src="/assets/images/logo/logo-ecampuz.png" alt="{{ __('login.brandName') }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
             <span>
-                <span class="block text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ __('login.appName') }}</span>
-                <span class="block text-xs leading-tight text-gray-500 dark:text-gray-400">{{ __('login.appTagline') }}</span>
+                <span class="block text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ __('login.brandName') }}</span>
+                <span class="block text-xs leading-tight text-gray-500 dark:text-gray-400">{{ __('login.brandTagline') }}</span>
             </span>
         </div>
 

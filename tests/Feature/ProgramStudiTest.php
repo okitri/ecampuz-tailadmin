@@ -13,12 +13,12 @@ beforeEach(function () {
 });
 
 test('guest diarahkan ke signin dan calon mahasiswa ditolak', function () {
-    $this->get('/program-studi')->assertRedirect(route('signin'));
-    $this->getJson('/program-studi/data')->assertStatus(401);
+    $this->get('/eadmisi/program-studi')->assertRedirect(route('signin'));
+    $this->getJson('/eadmisi/program-studi/data')->assertStatus(401);
 
-    $this->actingAs($this->calon)->get('/program-studi')->assertForbidden();
-    $this->actingAs($this->calon)->getJson('/program-studi/data')->assertForbidden();
-    $this->actingAs($this->calon)->postJson('/program-studi', [
+    $this->actingAs($this->calon)->get('/eadmisi/program-studi')->assertForbidden();
+    $this->actingAs($this->calon)->getJson('/eadmisi/program-studi/data')->assertForbidden();
+    $this->actingAs($this->calon)->postJson('/eadmisi/program-studi', [
         'kode' => '9999',
         'label_nim' => 'TES',
         'nama' => 'Prodi Tes',
@@ -27,12 +27,12 @@ test('guest diarahkan ke signin dan calon mahasiswa ditolak', function () {
         'program' => 'Reguler',
         'kelompok' => 'Eksakta',
     ])->assertForbidden();
-    $this->actingAs($this->calon)->postJson('/program-studi/mass-delete', ['ids' => [1]])->assertForbidden();
+    $this->actingAs($this->calon)->postJson('/eadmisi/program-studi/mass-delete', ['ids' => [1]])->assertForbidden();
 });
 
 test('admin dapat membuka halaman program studi', function () {
     $this->actingAs($this->admin)
-        ->get('/program-studi')
+        ->get('/eadmisi/program-studi')
         ->assertOk()
         ->assertSee(__('programStudi.title'))
         ->assertSee(__('programStudi.add'))
@@ -53,7 +53,7 @@ test('data dimuat 10 per batch dengan meta paginasi dan urutan kode', function (
     expect(ProgramStudi::query()->count())->toBe(36);
 
     $page1 = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?page=1')
+        ->getJson('/eadmisi/program-studi/data?page=1')
         ->assertOk()
         ->json();
 
@@ -68,7 +68,7 @@ test('data dimuat 10 per batch dengan meta paginasi dan urutan kode', function (
         ->and($page1['meta']['has_more'])->toBeTrue();
 
     $page4 = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?page=4')
+        ->getJson('/eadmisi/program-studi/data?page=4')
         ->assertOk()
         ->json();
 
@@ -81,27 +81,27 @@ test('pencarian, filter jenjang/status, dan sortir bekerja', function () {
     $this->seed(ProgramStudiSeeder::class);
 
     $search = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?q=Sistem&per_page=all')
+        ->getJson('/eadmisi/program-studi/data?q=Sistem&per_page=all')
         ->assertOk()
         ->json();
     expect(collect($search['data'])->pluck('nama')->all())->toBe(['Sistem Informasi']);
 
     $d3 = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?jenjang=D3&per_page=all')
+        ->getJson('/eadmisi/program-studi/data?jenjang=D3&per_page=all')
         ->assertOk()
         ->json();
     expect($d3['data'])->toHaveCount(4)
         ->and(collect($d3['data'])->pluck('jenjang')->unique()->all())->toBe(['D3']);
 
     $aktif = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?status=aktif&per_page=all')
+        ->getJson('/eadmisi/program-studi/data?status=aktif&per_page=all')
         ->assertOk()
         ->json();
     expect($aktif['data'])->toHaveCount(31)
         ->and(collect($aktif['data'])->every(fn ($row) => $row['is_active'] === true))->toBeTrue();
 
     $sorted = $this->actingAs($this->admin)
-        ->getJson('/program-studi/data?sort=kode&direction=desc')
+        ->getJson('/eadmisi/program-studi/data?sort=kode&direction=desc')
         ->assertOk()
         ->json();
     expect($sorted['data'][0]['kode'])->toBe('1902');
@@ -122,7 +122,7 @@ test('admin dapat menambah program studi dan validasi duplikat/kode invalid dito
     ];
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', $payload)
+        ->postJson('/eadmisi/program-studi', $payload)
         ->assertCreated()
         ->assertJsonPath('program_studi.kode', '2001')
         ->assertJsonPath('program_studi.label_nim', 'TI')
@@ -136,34 +136,34 @@ test('admin dapat menambah program studi dan validasi duplikat/kode invalid dito
     expect(ProgramStudi::query()->where('kode', '2001')->exists())->toBeTrue();
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'nama' => 'Duplikat'])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'nama' => 'Duplikat'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode');
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'kode' => '2002', 'jenjang' => 'S4'])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'kode' => '2002', 'jenjang' => 'S4'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('jenjang');
 
     // Kode dengan spasi, passing grade di luar rentang, dan label NIM kosong ditolak.
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'kode' => 'TI 01'])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'kode' => 'TI 01'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode');
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'kode' => '2003', 'label_nim' => ''])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'kode' => '2003', 'label_nim' => ''])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('label_nim');
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'kode' => '2004', 'passing_grade' => 101])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'kode' => '2004', 'passing_grade' => 101])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('passing_grade');
 
     // Passing grade kosong/0 disimpan null (fallback jalur).
     $this->actingAs($this->admin)
-        ->postJson('/program-studi', [...$payload, 'kode' => '2005', 'passing_grade' => 0])
+        ->postJson('/eadmisi/program-studi', [...$payload, 'kode' => '2005', 'passing_grade' => 0])
         ->assertCreated()
         ->assertJsonPath('program_studi.passing_grade', null);
 });
@@ -173,7 +173,7 @@ test('admin dapat mengubah, menghapus, dan mass delete program studi', function 
     $target = ProgramStudi::query()->where('kode', '1101')->firstOrFail();
 
     $this->actingAs($this->admin)
-        ->putJson("/program-studi/{$target->id}", [
+        ->putJson("/eadmisi/program-studi/{$target->id}", [
             'kode' => '1101',
             'label_nim' => 'TI',
             'label_no_pendaftaran' => null,
@@ -190,7 +190,7 @@ test('admin dapat mengubah, menghapus, dan mass delete program studi', function 
         ->assertJsonPath('program_studi.is_active', false);
 
     $this->actingAs($this->admin)
-        ->deleteJson("/program-studi/{$target->id}")
+        ->deleteJson("/eadmisi/program-studi/{$target->id}")
         ->assertOk();
 
     expect(ProgramStudi::query()->find($target->id))->toBeNull();
@@ -198,7 +198,7 @@ test('admin dapat mengubah, menghapus, dan mass delete program studi', function 
     $ids = ProgramStudi::query()->limit(3)->pluck('id')->all();
 
     $this->actingAs($this->admin)
-        ->postJson('/program-studi/mass-delete', ['ids' => $ids])
+        ->postJson('/eadmisi/program-studi/mass-delete', ['ids' => $ids])
         ->assertOk()
         ->assertJsonPath('deleted_count', 3)
         ->assertJsonPath('message', __('programStudi.messages.massDeleted', ['count' => 3]));

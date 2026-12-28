@@ -6,7 +6,70 @@ class MenuHelper
 {
     public static function getMenuGroups(?string $role = null)
     {
-        return $role === 'calon-mahasiswa' ? self::calonGroups() : self::adminGroups();
+        return match (true) {
+            $role === 'calon-mahasiswa' => self::calonGroups(),
+            // Menu ditentukan modul yang sedang dibuka (disimpan di session
+            // saat user memilih kartu modul di halaman Apps), bukan hanya role.
+            request()->is('eportal*') => self::eportalGroups(),
+            request()->is('espmi*') => self::espmiGroups(),
+            default => self::adminGroups(),
+        };
+    }
+
+    private static function eportalGroups()
+    {
+        return [
+            [
+                'title' => '',
+                'items' => [
+                    ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/eportal/dashboard'],
+                    ['icon' => 'layout-grid', 'name' => 'sidebar.items.allApps', 'path' => '/apps'],
+                ],
+            ],
+            [
+                'title' => 'sidebar.groups.transaction',
+                'items' => [
+                    ['icon' => 'user-check', 'name' => 'sidebar.items.krs', 'path' => '#'],
+                    ['icon' => 'receipt', 'name' => 'sidebar.items.khs', 'path' => '#'],
+                    ['icon' => 'wallet', 'name' => 'sidebar.items.tagihan', 'path' => '#'],
+                    ['icon' => 'calendar', 'name' => 'sidebar.items.jadwal', 'path' => '#'],
+                ],
+            ],
+        ];
+    }
+
+    private static function espmiGroups()
+    {
+        $operational = [
+            ['icon' => 'clipboard-check', 'name' => 'sidebar.items.penetapan', 'path' => '#', 'subItems' => []],
+            ['icon' => 'clipboard-list', 'name' => 'sidebar.items.pelaksanaan', 'path' => '#', 'subItems' => []],
+            ['icon' => 'file-check', 'name' => 'sidebar.items.evaluasiAmi', 'path' => '#', 'subItems' => []],
+            ['icon' => 'trending-up', 'name' => 'sidebar.items.pengendalianPeningkatan', 'path' => '#', 'subItems' => []],
+        ];
+
+        return [
+            [
+                'title' => '',
+                'items' => [
+                    ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/espmi/dashboard'],
+                    ['icon' => 'layout-grid', 'name' => 'sidebar.items.allApps', 'path' => '/apps'],
+                ],
+            ],
+            [
+                'title' => 'sidebar.groups.operasional',
+                'items' => $operational,
+            ],
+            [
+                'title' => 'sidebar.groups.settings',
+                'items' => [
+                    ['icon' => 'folder', 'name' => 'sidebar.items.manajemenReferensi', 'path' => '#', 'subItems' => []],
+                    ['icon' => 'file-text', 'name' => 'sidebar.items.manajemenDokumen', 'path' => '#', 'subItems' => []],
+                    ['icon' => 'link', 'name' => 'sidebar.items.integrasiSister', 'path' => '#', 'subItems' => []],
+                    ['icon' => 'graduation-cap', 'name' => 'sidebar.items.integrasiAkademik', 'path' => '#', 'subItems' => []],
+                    ['icon' => 'gear', 'name' => 'sidebar.items.pengaturanSistem', 'path' => '#', 'subItems' => []],
+                ],
+            ],
+        ];
     }
 
     private static function adminGroups()
@@ -15,14 +78,14 @@ class MenuHelper
             [
                 'title' => '',
                 'items' => [
-                    ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/dashboard'],
+                    ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/eadmisi/dashboard'],
                 ],
             ],
             [
                 'title' => 'sidebar.groups.dataMaster',
                 'items' => [
-                    ['icon' => 'calendar', 'name' => 'sidebar.items.periode', 'path' => '/periode'],
-                    ['icon' => 'graduation-cap', 'name' => 'sidebar.items.programStudi', 'path' => '/program-studi'],
+                    ['icon' => 'calendar', 'name' => 'sidebar.items.periode', 'path' => '/eadmisi/periode'],
+                    ['icon' => 'graduation-cap', 'name' => 'sidebar.items.programStudi', 'path' => '/eadmisi/program-studi'],
                     ['icon' => 'route', 'name' => 'sidebar.items.jalurPendaftaran', 'path' => '#'],
                     ['icon' => 'file-text', 'name' => 'sidebar.items.formPendaftaran', 'path' => '#'],
                     ['icon' => 'file-check', 'name' => 'sidebar.items.syaratBerkas', 'path' => '#'],
@@ -137,7 +200,19 @@ class MenuHelper
             'history' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></g></svg>',
             'clipboard-list' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></g></svg>',
             'trending-up' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></g></svg>',
+
+            'folder' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+
+            'clipboard-check' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+
+            'file-check' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>',
+
+            'link' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+
+            'gear' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
             'presentation' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 3-3"/><path d="m14 21-3-3"/><path d="M10 13v-3"/><path d="M14 13v-6"/></g></svg>',
+
+            'layout-grid' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
         ];
 
         return $icons[$iconName] ?? '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/></svg>';

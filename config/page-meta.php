@@ -73,6 +73,18 @@ return [
         'title' => 'Masuk | eAdmisi',
         'description' => 'Masuk ke akun portal eAdmisi untuk melanjutkan proses pendaftaran/admisi.',
     ],
+    '/apps' => [
+        'title' => 'Pilih Modul | SKI University',
+        'description' => 'Pilih modul aplikasi yang tersedia sesuai hak akses role Anda di SKI University.',
+    ],
+    '/eportal/dashboard' => [
+        'title' => 'Dashboard ePortal | SKI University',
+        'description' => 'Portal Akademik Mahasiswa dan Dosen SKI University.',
+    ],
+    '/espmi/dashboard' => [
+        'title' => 'Dashboard eSPMI | SKI University',
+        'description' => 'Sistem Informasi Penjaminan Mutu Internal — auditee, lembaga akreditasi, standar mutu, kesiapan akreditasi, rata nilai, dan risiko.',
+    ],
     '/signup' => [
         'title' => 'Laravel SignUp Page | TailAdmin - Laravel Dashboard Template',
         'description' => 'This is Laravel SignUp Page TailAdmin Dashboard Template',

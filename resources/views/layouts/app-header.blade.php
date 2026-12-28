@@ -27,13 +27,13 @@
             <!-- Tenant (desktop only) -->
             <span class="hidden h-6 w-px bg-gray-200 xl:block dark:bg-gray-800"></span>
             <div class="hidden items-center gap-2.5 xl:flex">
-                <span class="inline-flex items-center rounded-md bg-brand-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wide text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">{{ __('login.tenantShort') }}</span>
+                <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="28" height="40" class="h-6 w-auto shrink-0 rounded-md object-cover" />
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.tenantName') }}</span>
             </div>
 
             <!-- Logo (mobile only) -->
             <a href="/" class="flex items-center gap-2.5 xl:hidden">
-                <span class="flex size-9 items-center justify-center rounded-lg bg-brand-500 text-lg leading-none font-bold text-white">{{ \Illuminate\Support\Str::substr(__('login.appName'), 0, 1) }}</span>
+                <img src="/assets/images/logo/logo-app.png" alt="{{ __('login.appName') }}" width="36" height="36" class="size-9 shrink-0 rounded-lg object-cover" />
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.appName') }}</span>
             </a>
 
