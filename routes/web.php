@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AppsController;
+use App\Http\Controllers\EpembayaranController;
 use App\Http\Controllers\EportalController;
 use App\Http\Controllers\EspmiController;
+use App\Http\Controllers\MagicLoginController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\ProgramStudiController;
@@ -36,6 +38,9 @@ Route::get('/eportal/dashboard', [EportalController::class, 'dashboard'])->middl
 // Dashboard modul eSPMI — khusus role dengan akses modul espmi (administrator).
 Route::get('/espmi/dashboard', [EspmiController::class, 'dashboard'])->middleware('auth')->name('espmi.dashboard');
 
+// Dashboard modul ePembayaran — khusus role dengan akses modul epembayaran.
+Route::get('/epembayaran/dashboard', [EpembayaranController::class, 'dashboard'])->middleware('auth')->name('epembayaran.dashboard');
+
 // Modul eAdmisi — setiap modul punya prefix path/folder sendiri (/eadmisi/...).
 // Data Master eAdmisi (admin) — Periode dengan tabel infinite scroll (10 data/batch).
 Route::middleware('auth')->prefix('eadmisi')->group(function () {
@@ -49,9 +54,14 @@ Route::middleware('auth')->prefix('eadmisi')->group(function () {
 });
 
 // Data Master eAdmisi (admin) — Program Studi dengan tabel infinite scroll.
+// Form tambah/ubah memakai new page (Form Complexity-Based Pattern, design-rules.md §4).
 Route::middleware('auth')->prefix('eadmisi')->group(function () {
     Route::get('/program-studi', [ProgramStudiController::class, 'index'])->name('program-studi.index');
+    Route::get('/program-studi/create', [ProgramStudiController::class, 'create'])->name('program-studi.create');
+    // Route data harus sebelum /{programStudi} agar tidak tertangkap sebagai id.
     Route::get('/program-studi/data', [ProgramStudiController::class, 'data'])->name('program-studi.data');
+    Route::get('/program-studi/{programStudi}', [ProgramStudiController::class, 'show'])->name('program-studi.show');
+    Route::get('/program-studi/{programStudi}/edit', [ProgramStudiController::class, 'edit'])->name('program-studi.edit');
     Route::post('/program-studi', [ProgramStudiController::class, 'store'])->name('program-studi.store');
     Route::post('/program-studi/mass-delete', [ProgramStudiController::class, 'massDestroy'])->name('program-studi.massDestroy');
     Route::put('/program-studi/{programStudi}', [ProgramStudiController::class, 'update'])->name('program-studi.update');
@@ -118,6 +128,11 @@ Route::get('/profile', function () {
     return view('pages.profile', ['title' => 'Profile']);
 })->name('profile');
 
+// Pengaturan (hanya Pengaturan Preferensi — terpisah dari Profil).
+Route::get('/settings', function () {
+    return view('pages.settings', ['title' => __('userDropdown.accountSettings')]);
+})->name('settings');
+
 // form pages
 Route::get('/form-elements', function () {
     return view('pages.forms.form-elements', ['title' => 'Form Elements']);
@@ -147,68 +162,13 @@ Route::get('/bar-chart', function () {
     return view('pages.chart.bar-chart', ['title' => 'Bar Chart']);
 })->name('bar-chart');
 
-// authentication pages
-$makeCaptcha = function () {
-    $a = random_int(1, 9);
-    $b = random_int(1, 9);
-    session([
-        'captcha_answer' => $a * $b,
-        'captcha_expires_at' => now()->addSeconds(30)->timestamp,
-    ]);
-
-    return ['a' => $a, 'b' => $b, 'expiresIn' => 30];
-};
-
-Route::get('/signin', function () use ($makeCaptcha) {
-    return view('pages.auth.signin', ['title' => 'Masuk', 'captcha' => $makeCaptcha()]);
-})->name('signin');
-
-Route::get('/captcha', function () use ($makeCaptcha) {
-    return response()->json($makeCaptcha());
-})->name('captcha.refresh');
-
-Route::post('/signin', function (Request $request) {
-    $answer = session('captcha_answer');
-    $captchaOk = $answer !== null
-        && (int) $request->input('captcha') === (int) $answer
-        && now()->timestamp <= (int) session('captcha_expires_at', 0);
-    session()->forget(['captcha_answer', 'captcha_expires_at']);
-
-    if (! $captchaOk) {
-        return redirect()->route('signin')
-            ->withInput($request->only('email'))
-            ->with('loginError', __('login.captchaError'));
-    }
-
-    if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-        return redirect()->route('signin')
-            ->withInput($request->only('email'))
-            ->with('loginError', __('login.credentialsError'));
-    }
-
-    $request->session()->regenerate();
-
-    // Login berbasis role: tujuan ditentukan role akun (lihat User::homePath).
-    $user = Auth::user();
-    $target = $user->homePath();
-
-    // Dashboard sesuai role selalu menang atas intended URL (mis. guest
-    // membuka /dashboard lalu login sebagai calon tidak boleh nyasar ke 403).
-    $intended = $request->session()->pull('url.intended');
-    $intendedPath = $intended ? (parse_url($intended, PHP_URL_PATH) ?: $intended) : null;
-    $target = $intendedPath && str_starts_with($intendedPath, $target) ? $intendedPath : $target;
-
-    $response = redirect($target);
-
-    if ($user->role === 'calon-mahasiswa') {
-        $biodata = $user->biodata;
-        if (! $biodata?->completed_at && ! $biodata?->skipped_at) {
-            $response->with('success', __('login.successToast'));
-        }
-    }
-
-    return $response;
-})->name('login.attempt');
+// authentication pages — login magic link (tanpa kata sandi & captcha).
+Route::get('/signin', [MagicLoginController::class, 'showForm'])->name('signin');
+Route::post('/signin', [MagicLoginController::class, 'sendLink'])->name('login.attempt');
+Route::get('/signin/check-email', [MagicLoginController::class, 'showSent'])->name('login.magic.sent');
+Route::get('/signin/magic/{token}', [MagicLoginController::class, 'verify'])
+    ->middleware('signed')
+    ->name('login.magic.verify');
 
 Route::get('/signup', function () {
     return view('pages.auth.signup', ['title' => 'Sign Up']);

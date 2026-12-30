@@ -8,8 +8,8 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
-    $this->multi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
-    $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
+    $this->multi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
+    $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
     $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
 });
 
@@ -123,13 +123,15 @@ test('showcase mengikuti role aktif: admin-spmi hanya melihat eSPMI', function (
         ->assertSee(__('apps.espmi.name'));
 });
 
-test('showcase Admin Admisi menghitung 1 modul aktif (ePortal tidak terhitung)', function () {
-    expect($this->multi->moduleCountForShowcase())->toBe(1);
+test('showcase Admin Admisi menghitung modul aktif implemented miliknya (ePortal tidak terhitung)', function () {
+    // Implemented + akses Admin Admisi: eAdmisi & ePembayaran (ePortal disabled).
+    expect($this->multi->moduleCountForShowcase())->toBe(2);
 
     $this->actingAs($this->multi)
         ->get('/apps')
         ->assertOk()
-        ->assertSee(__('apps.subtitle', ['role' => __('header.userRoleAdminAdmisi'), 'count' => 1]));
+        ->assertSee(__('apps.subtitle', ['role' => __('header.userRoleAdminAdmisi'), 'count' => 2]))
+        ->assertSee(__('apps.epembayaran.name'));
 });
 
 test('favicon memakai logo brand navbar showcase dan tombol bantuan ke WhatsApp', function () {
@@ -138,7 +140,7 @@ test('favicon memakai logo brand navbar showcase dan tombol bantuan ke WhatsApp'
         ->assertOk()
         ->assertSee('favicon.ico', false)
         ->assertSee('apple-touch-icon', false)
-        ->assertSee('https://wa.me/6281370000475', false);
+        ->assertSee('https://wa.me/628112534835', false);
 
     expect(file_exists(public_path('favicon.ico')))->toBeTrue();
 });

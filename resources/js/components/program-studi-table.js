@@ -1,9 +1,12 @@
 /**
- * Tabel Program Studi eAdmisi dengan infinite scroll.
- *
- * Mengikuti standar tabel list data (halaman Periode): data dimuat per 10
- * baris, batch berikutnya otomatis saat sentinel di dalam area scroll tabel
- * mendekati bawah. Pencarian, filter, dan pengurutan me-reset ke batch pertama.
+ * Tabel Program Studi eAdmisi — mengikuti Pengaturan Preferensi user
+ * (Alpine.store('preferences'), diatur di halaman Pengaturan):
+ * - pagination "paged" (default): 10 baris per halaman + Previous/Next.
+ * - pagination "infinite": batch berikutnya termuat otomatis saat sentinel
+ *   di dalam area scroll tabel mendekati bawah (pola lama).
+ * - rowActions "all" (default): semua aksi ikon tampil di baris;
+ *   "menu": hanya Detail + menu titik-tiga.
+ * Pencarian, filter, dan pengurutan me-reset ke halaman/batch pertama.
  */
 export default function registerProgramStudiTable(Alpine) {
     Alpine.data("programStudiTable", () => ({
@@ -35,25 +38,9 @@ export default function registerProgramStudiTable(Alpine) {
         selected: {},
 
         // --- State modal -------------------------------------------------
-        showForm: false,
-        editing: null,
-        form: {
-            kode: "",
-            label_nim: "",
-            label_no_pendaftaran: "",
-            nama: "",
-            jurusan: "",
-            jenjang: "",
-            program: "",
-            kelompok: "Eksakta",
-            passing_grade: "",
-            is_active: true,
-        },
-        formErrors: {},
-        formError: "",
-        formSaving: false,
-        showDetail: false,
-        detail: null,
+        // Form tambah/ubah & detail memakai new page (Form Complexity-Based
+        // Pattern): tombol Tambah/Ubah/Detail menaut ke route create/edit/show.
+        // Modal yang tersisa di list hanya konfirmasi hapus & mass delete.
         showDelete: false,
         deleting: null,
         deleteError: "",
@@ -76,6 +63,8 @@ export default function registerProgramStudiTable(Alpine) {
                 data: this.$el.dataset.endpoint,
                 store: this.$el.dataset.storeUrl,
                 update: this.$el.dataset.updateUrl,
+                edit: this.$el.dataset.editUrl,
+                show: this.$el.dataset.showUrl,
                 destroy: this.$el.dataset.destroyUrl,
                 massDestroy: this.$el.dataset.massDestroyUrl,
             };
@@ -85,6 +74,8 @@ export default function registerProgramStudiTable(Alpine) {
                 clearTimeout(this.searchTimer);
                 this.searchTimer = setTimeout(() => this.reset(), 400);
             });
+
+            window.addEventListener("preferences-changed", () => this.reset());
 
             this.$nextTick(() => {
                 this.observer = new IntersectionObserver(
@@ -157,7 +148,8 @@ export default function registerProgramStudiTable(Alpine) {
                 if (!response.ok) throw new Error("load-failed");
 
                 const incoming = payload.data ?? [];
-                if (reset) {
+                const paged = this.$store.preferences.pagination === "paged";
+                if (reset || paged) {
                     this.rows = incoming;
                 } else {
                     const known = new Set(this.rows.map((row) => row.id));
@@ -187,6 +179,7 @@ export default function registerProgramStudiTable(Alpine) {
         },
 
         loadMore() {
+            if (this.$store.preferences.pagination !== "infinite") return;
             if (this.loading || !this.hasMore) return;
             this.load(false);
         },
@@ -204,8 +197,64 @@ export default function registerProgramStudiTable(Alpine) {
         },
 
         maybeLoadMore() {
+            if (this.$store.preferences.pagination !== "infinite") return;
             if (this.loading || !this.hasMore || this.rows.length === 0) return;
             if (this.sentinelInRange()) this.loadMore();
+        },
+
+        // --- Pagination Previous/Next (mode "paged") -----------------------
+        get isPaged() {
+            return this.$store.preferences.pagination === "paged";
+        },
+
+        get isInfinite() {
+            return this.$store.preferences.pagination === "infinite";
+        },
+
+        pageText() {
+            return (this.i18n.pageOf ?? "").replace("{current}", this.page || 1).replace("{total}", this.lastPage);
+        },
+
+        goToPage(target) {
+            const next = Math.min(Math.max(Number(target) || 1, 1), this.lastPage || 1);
+            if (next === this.page || this.loading) return;
+            this.selected = {};
+            this.loadError = "";
+            const seq = ++this.requestSeq;
+            this.loading = true;
+            this.requestJson(`${this.urls.data}?${this.params(next)}`)
+                .then(({ response, payload }) => {
+                    if (seq !== this.requestSeq) return;
+                    if (!response.ok) throw new Error("load-failed");
+                    this.rows = payload.data ?? [];
+                    this.page = payload.meta?.current_page ?? next;
+                    this.lastPage = payload.meta?.last_page ?? 1;
+                    this.total = payload.meta?.total ?? this.rows.length;
+                    this.hasMore = payload.meta?.has_more ?? this.page < this.lastPage;
+                })
+                .catch(() => {
+                    if (seq === this.requestSeq) this.loadError = this.i18n.loadError ?? "";
+                })
+                .finally(() => {
+                    if (seq === this.requestSeq) this.loading = false;
+                });
+        },
+
+        get pages() {
+            const total = this.lastPage || 1;
+            const current = this.page || 1;
+            if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+            if (current <= 4) return [1, 2, 3, 4, 5, "ellipsis-end", total];
+            if (current >= total - 3) return [1, "ellipsis-start", total - 4, total - 3, total - 2, total - 1, total];
+            return [1, "ellipsis-start", current - 1, current, current + 1, "ellipsis-end", total];
+        },
+
+        prevPage() {
+            this.goToPage(this.page - 1);
+        },
+
+        nextPage() {
+            this.goToPage(this.page + 1);
         },
 
         reset() {
@@ -304,117 +353,16 @@ export default function registerProgramStudiTable(Alpine) {
             this.selected = next;
         },
 
-        // --- Modal form (tambah / ubah) -----------------------------------
-        blankForm() {
-            return {
-                kode: "",
-                label_nim: "",
-                label_no_pendaftaran: "",
-                nama: "",
-                jurusan: "",
-                jenjang: "",
-                program: "",
-                kelompok: "Eksakta",
-                passing_grade: "",
-                is_active: true,
-            };
+        // --- Form & detail (new page) --------------------------------------
+        // Program Studi kompleks (10 field, 3 section) — tombol Tambah/Ubah/
+        // Detail menaut ke halaman create/edit/show (Form Complexity-Based
+        // Pattern: medium detail mengikuti medium form tambahnya).
+        editUrl(id) {
+            return this.urlFor(this.urls.edit, id);
         },
 
-        openCreate() {
-            this.editing = null;
-            this.form = this.blankForm();
-            this.formErrors = {};
-            this.formError = "";
-            this.showForm = true;
-            this.focusKodeInput();
-        },
-
-        openEdit(row) {
-            this.editing = row;
-            this.form = {
-                kode: row.kode ?? "",
-                label_nim: row.label_nim ?? "",
-                label_no_pendaftaran: row.label_no_pendaftaran ?? "",
-                nama: row.nama ?? "",
-                jurusan: row.jurusan ?? "",
-                jenjang: row.jenjang ?? "",
-                program: row.program ?? "",
-                kelompok: row.kelompok ?? "Eksakta",
-                passing_grade: row.passing_grade ?? "",
-                is_active: row.is_active ?? true,
-            };
-            this.formErrors = {};
-            this.formError = "";
-            this.showForm = true;
-            this.focusKodeInput();
-        },
-
-        focusKodeInput() {
-            this.$nextTick(() => this.$refs.kodeInput?.focus());
-        },
-
-        closeForm() {
-            if (this.formSaving) return;
-            this.showForm = false;
-        },
-
-        async submitForm() {
-            if (this.formSaving) return;
-
-            this.formSaving = true;
-            this.formErrors = {};
-            this.formError = "";
-
-            const isEdit = !!this.editing;
-            const url = isEdit
-                ? this.urlFor(this.urls.update, this.editing.id)
-                : this.urls.store;
-
-            try {
-                const payloadBody = {
-                    ...this.form,
-                    label_no_pendaftaran:
-                        this.form.label_no_pendaftaran?.trim() || null,
-                    passing_grade:
-                        this.form.passing_grade === "" ||
-                        this.form.passing_grade === null
-                            ? null
-                            : Number(this.form.passing_grade),
-                };
-
-                const { response, payload } = await this.requestJson(url, {
-                    method: isEdit ? "PUT" : "POST",
-                    body: JSON.stringify(payloadBody),
-                    headers: { "Content-Type": "application/json" },
-                });
-
-                if (response.status === 422) {
-                    this.formErrors = Object.fromEntries(
-                        Object.entries(payload.errors ?? {}).map(([key, messages]) => [
-                            key,
-                            Array.isArray(messages) ? messages[0] : messages,
-                        ]),
-                    );
-                    this.formError = payload.message ?? "";
-                    return;
-                }
-
-                if (!response.ok) throw new Error("save-failed");
-
-                this.showForm = false;
-                this.notify(payload.message ?? "");
-                this.reset();
-            } catch (error) {
-                this.formError = this.i18n.saveError ?? "";
-            } finally {
-                this.formSaving = false;
-            }
-        },
-
-        // --- Modal detail ---------------------------------------------------
-        openDetail(row) {
-            this.detail = row;
-            this.showDetail = true;
+        showUrl(id) {
+            return this.urlFor(this.urls.show, id);
         },
 
         // --- Hapus satuan ---------------------------------------------------

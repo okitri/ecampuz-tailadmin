@@ -9,7 +9,6 @@
         'data' => $isSub ? [30, 50, 60, 50, 70, 75, 80, 80, 80, 90] : [30, 50, 60, 50, 70, 75, 80, 80, 80, 90],
         'seriesName' => __('espmi.average.series'),
     ];
-    $selectClass = 'h-9 w-auto rounded-lg border border-gray-300 bg-white py-1.5 ps-3 pe-8 text-sm font-normal text-gray-800 shadow-theme-xs transition-colors outline-hidden focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90';
 @endphp
 
 <div class="rounded-2xl border border-gray-200 bg-white px-5 pt-5 pb-4 shadow-theme-xs sm:px-6 sm:pt-6 dark:border-gray-800 dark:bg-white/3">
@@ -18,11 +17,16 @@
             <h3 class="text-base font-semibold text-gray-800 dark:text-white/90">{{ __('espmi.average.title') }}</h3>
             <p class="mt-1 text-sm text-gray-400 dark:text-gray-500">{{ $isSub ? __('espmi.average.bySubStandard') : __('espmi.average.byStandard') }}</p>
         </div>
-        <select aria-label="{{ __('espmi.average.title') }}" class="{{ $selectClass }} print:hidden">
-            <option value="evaluasi-diri" selected>{{ __('espmi.average.selfEvaluation') }}</option>
-            <option value="ami">AMI</option>
-            <option value="akreditasi">Akreditasi</option>
-        </select>
+        <div class="w-44 print:hidden" x-data="{ averageMode: 'evaluasi-diri' }">
+            <x-ui.combobox defaultValue="evaluasi-diri" @change="averageMode = $event.detail.value">
+                <x-ui.combobox.input aria-label="{{ __('espmi.average.title') }}" placeholder="{{ __('espmi.average.selfEvaluation') }}" show-trigger class="h-9" />
+                <x-ui.combobox.content>
+                    <x-ui.combobox.item value="evaluasi-diri">{{ __('espmi.average.selfEvaluation') }}</x-ui.combobox.item>
+                    <x-ui.combobox.item value="ami">AMI</x-ui.combobox.item>
+                    <x-ui.combobox.item value="akreditasi">Akreditasi</x-ui.combobox.item>
+                </x-ui.combobox.content>
+            </x-ui.combobox>
+        </div>
     </div>
     <div class="mt-4" data-dashboard-chart="espmi-average" data-config="{{ json_encode($chart) }}"></div>
 </div>

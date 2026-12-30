@@ -31,7 +31,7 @@ class AppsController extends Controller
         return [
             $module('eadmisi', 'apps.eadmisi.name', 'apps.eadmisi.tagline', '/eadmisi/dashboard'),
             $module('eregistrasi', 'apps.eregistrasi.name', 'apps.eregistrasi.tagline'),
-            $module('epembayaran', 'apps.epembayaran.name', 'apps.epembayaran.tagline'),
+            $module('epembayaran', 'apps.epembayaran.name', 'apps.epembayaran.tagline', '/epembayaran/dashboard'),
             $module('eakademik', 'apps.eakademik.name', 'apps.eakademik.tagline'),
             // ePortal sengaja disabled: modulnya belum ada (masih dummy),
             // sama seperti modul katalog lain yang belum diimplementasikan.

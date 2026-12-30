@@ -92,12 +92,24 @@ properties) ada di `AGENTS.md`. Berikut pola komponen standar aplikasi ini:
 - Grup menu dipisah **divider** (`border-t`) dan **label grup sentence-case
   abu-abu** (`text-[13px] text-gray-400`, bukan uppercase). Grup pertama
   (Dashboard) tanpa label.
+- **Tidak ada menu “Semua Aplikasi” di sidebar modul manapun** (termasuk modul
+  baru): perpindahan antar-aplikasi cukup lewat app switcher di samping logo
+  brand dan halaman showcase `/apps` — jangan tambahkan item
+  `sidebar.items.allApps` ke group menu modul mana pun.
 - Item menu: ikon outline 24px (stroke `currentColor` 1.5) + label
   `text-theme-sm`. Item aktif: `bg-brand-50 text-brand-500` (class template
   `menu-item-active`). Definisi menu ada di
   `App\Helpers\MenuHelper::getMenuGroups()` — nama item adalah lang key
   `sidebar.items.*`, grup `sidebar.groups.*`. Path `#` berarti modulnya
   belum dibangun (placeholder navigasi).
+- **Label menu & submenu selalu ter-truncate dengan tooltip** (standar semua
+  halaman/modul): teks dibungkus `<x-ui.tooltip>` berisi span
+  `block min-w-0 truncate` (di dalam container `flex min-w-0 flex-1`), tooltip
+  hanya muncul bila teks benar-benar terpotong dan menampilkan teks lengkap.
+  Berlaku untuk label menu utama, submenu bertingkat, brand sidebar, dan item
+  app switcher. Brand aplikasi mengikuti modul dari path —
+  `MenuHelper::currentModule()` / `currentModuleKey()` — jangan hardcode
+  nama modul per layout.
 - Tidak ada widget promo di bawah menu.
 
 ### Navbar
@@ -228,6 +240,97 @@ dashboard/project:
 ## 7. UX Writing & Content
 
 <!-- Diisi menyusul: gaya bahasa label/tombol/pesan error, string UI di lang/en.json. -->
+
+### Form Complexity-Based Pattern (tambah & ubah data)
+
+**Aturan utama:** pilih medium form *sebelum* menulis Blade, berdasarkan
+kompleksitasnya — bukan berdasarkan kebiasaan modul sebelumnya. **Medium
+Detail Data mengikuti medium form Tambah Datanya**: form modal → Detail modal;
+form new page → Detail new page (`/<modul>/<id>`, route `<modul>.show`) dengan
+layout section yang sama seperti form tambahnya (label–data Profile
+per-section, footer Kembali/Ubah). Jangan campur (form new page tetapi detail
+modal, atau sebaliknya) kecuali ada alasan UX tertulis di modul tersebut.
+
+| Kompleksitas | Medium | Kapan dipakai |
+|--------------|--------|---------------|
+| **Sederhana** | **Modal** | Satu urusan kecil dalam satu layar: ≤ 6 field, 1 bagian logis, semua field terlihat sekaligus tanpa scroll/wizard, tidak ada relasi/data dinamis antar-field. Contoh acuan: form **Periode** (3 field: tahun akademik, semester, aktif). |
+| **Kompleks** | **New page** (`/create`, `/edit`) | > 6 field, atau terbagi ≥ 2 section logis, atau butuh grid multi-kolom, hint/error per field yang panjang, upload/relasi dinamis, validasi bersyarat antar-field, atau draft perlu ditinggalkan/dilanjutkan. Contoh acuan: form **Program Studi** (10 field dalam 3 section: Kode & Label, Identitas, Status & Pengaturan). |
+
+Aturan penentu (bila salah satu terpenuhi → new page):
+
+1. Jumlah field **> 6**, atau form terpecah menjadi **≥ 2 section** dengan judul pemisah.
+2. Ada field yang bergantung pada field lain (cascading/conditional), upload file,
+   repeater/relasi, atau pencarian data eksternal.
+3. Modal harus di-scroll vertikal di layar tipikal (≤ 1280×720) untuk mencapai
+   tombol Simpan, atau kontennya melebihi `max-w-3xl`.
+4. Form perlu URL yang bisa dibagikan/di-bookmark, tombol Back, atau alur
+   multi-step/wizard.
+
+Rationale UX (best practice):
+
+- Modal unggul untuk tugas cepat dan terfokus: konteks list data tetap terlihat,
+  selesai dalam 1 layar, risiko kehilangan konteks rendah. Modal yang terlalu
+  panjang justru buruk — terpotong, sulit dipindai, rawan salah klik overlay.
+- New page unggul untuk form panjang: ruang lega untuk section/grid, error dan
+  hint terbaca, pengguna bisa berpindah antar-field tanpa kehilangan posisi,
+  dan URL-nya bisa dibagikan/di-refresh tanpa kehilangan alur.
+- Jangan buat pengecualian per modul: bila sebuah form melewati ambang di atas,
+  ia **wajib** new page; bila di bawahnya, **wajib** modal. Tambah field ke form
+  modal yang sudah ada wajib dievaluasi ulang terhadap ambang ini.
+
+**Standar modal (form sederhana)** — berlaku seperti modal lain di list data:
+
+- Lebar `max-w-md` (maks. `max-w-lg` untuk 2 kolom pendek), overlay `bg-gray-900/50`,
+  `role="dialog"`, tutup dengan `Esc`/klik overlay/tombol X; footer hanya Batal +
+  Simpan (tanpa tombol Tutup bila X sudah ada). Error per field dari respons 422,
+  tombol simpan disabled + label “Menyimpan…” saat proses, tutup hanya setelah sukses.
+
+**Standar new page (form kompleks)** — ikuti pola halaman create/edit standar:
+
+- Route `GET /<modul>/create` dan `GET /<modul>/<id>/edit` (nama route
+  `<modul>.create` / `<modul>.edit`); submit tetap ke endpoint JSON yang sama
+  (`POST` untuk create, `PUT` untuk edit) atau form POST biasa bila tidak ada
+  endpoint JSON — jangan duplikasi logika validasi, validasi tetap satu tempat
+  di controller/FormRequest.
+- Struktur: `@extends('layouts.app')` → page-header (judul “Tambah …”/“Ubah …” +
+  breadcrumb ke list) → satu kartu form (`rounded-2xl border … p-5 sm:p-6`)
+  berisi section berjudul dengan pemisah dashed, grid field
+  `sm:grid-cols-2 lg:grid-cols-3`, hint kecil di bawah field, error per field
+  di bawahnya, dan footer kartu (Batal → kembali ke list, Simpan) yang
+  menempel di batas bawah kartu.
+- **Grid field form maksimal 3 kolom per baris** (standar semua form tambah/
+  ubah data, termasuk yang detailnya new page): pola resminya
+  `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` — 1 kolom di mobile, 2 kolom di
+  `sm`, **maksimal 3 kolom** di `lg` ke atas. Jangan naikkan ke 4 kolom
+  (`xl:grid-cols-4`) untuk field form: label + hint + error per field butuh
+  lebar baca yang cukup dan ritme baca konsisten antar-section. Field yang
+  memang butuh lebar penuh (textarea/editor/repeater) memakai `sm:col-span-2
+  lg:col-span-3` pada cell-nya, bukan menambah kolom grid. Aturan ini hanya
+  untuk **field form** — grid dashboard/stat-card/showcase tetap
+  `sm:grid-cols-2 xl:grid-cols-4` seperti sebelumnya.
+- State form Alpine (`form`, `formErrors`, `formSaving`) hidup di halaman form
+  (bukan di scope list data); field pertama fokus otomatis. Setelah sukses:
+  redirect ke halaman list dengan toast sukses. Tombol “Tambah”/“Ubah” di list
+  data menjadi link ke halaman ini (bukan membuka modal).
+- Semua string lewat `lang/en.json` (`<modul>.form.*`, `<modul>.createTitle`,
+  `<modul>.editTitle`), warna memakai token tema + varian `dark:`, arah memakai
+  properti logis (`ms-`/`me-`, `start-`/`end-`, `text-start`) agar RTL benar.
+- **Select memakai komponen combobox** (`<x-ui.combobox>` + `input`/`content`/
+  `item`/`empty`, perilaku `uiCombobox` di `resources/js/ui/combobox.js`) —
+  **bukan `<select>` native** — untuk semua dropdown pilihan di halaman
+  aplikasi (form tambah/ubah, modal, filter dashboard). Ikat pilihan lewat
+  event `@change` ke state Alpine induk (`form.*`, filter, dll.); untuk form
+  POST biasa tambahkan `<input type="hidden" name="…" x-model="…">` sepasangnya.
+  `<select>` native hanya untuk halaman demo form-elements.
+
+**Acuan implementasi:** Periode = modal sederhana + detail modal
+(`components/main/eadmisi/periode/form-modal.blade.php`,
+`detail-modal.blade.php`); Program Studi = new page kompleks
+(`pages/eadmisi/program-studi/form.blade.php` untuk create/edit via
+`ProgramStudiController@create/@edit`, field bersama di
+`components/main/eadmisi/program-studi/form-fields.blade.php`) + detail new page
+(`show.blade.php`, field di `detail-fields.blade.php`; shell section bersama
+`form-section.blade.php` agar layout form dan detail selalu identik).
 
 ## Standar Halaman List Data (Tabel Infinite Scroll)
 
@@ -362,3 +465,5 @@ login per project — yang diganti per project hanya branding-nya.
 | 2026-12-18   | Auth sungguhan dipasang: login tervalidasi ke tabel `users` (kolom `app` = aplikasi → dashboard tujuan; akun pertama eAdmisi di-seed, kredensial tercatat di `README.md`), dashboard terproteksi middleware `auth`, dan captcha login menjadi ber-timer 30 detik (bar sisa waktu, auto-reload soal, verifikasi server). Tagline sidebar kini truncate rapi + tooltip hover |
 | 2026-12-18   | Dashboard role **calon mahasiswa** eAdmisi (`/calon/dashboard`, akun `eadmisi@user.com`) dibuat dari desain: banner progres biodata, kartu sambutan, tagihan kosong, jalur pendaftaran, alur stepper — dengan Kostumasi Dashboard. Popup "Lengkapi Biodata Singkat" muncul pada login pertama (Lewati → popover pengingat; Simpan → tersimpan di tabel `biodatas`). Menu sidebar & header user kini menyesuaikan role (standar di §4) |
 | 2026-12-18   | **Standar Halaman List Data (Tabel Infinite Scroll)** ditetapkan dari halaman Periode: toolbar + info jumlah data di atas tabel, area scroll sendiri dengan header sticky, infinite scroll 10 data/batch tanpa tombol manual, aksi baris & mass action, modal detail label–data, serta toast feedback. Wajib dipakai untuk semua halaman list data menu/modul baru |
+| 2026-12-30   | **Form Complexity-Based Pattern** ditetapkan: form sederhana (≤ 6 field, 1 bagian) memakai modal (acuan Periode), form kompleks (> 6 field / ≥ 2 section / dinamis) memakai new page `/create` & `/edit` (acuan Program Studi, dipindah dari modal ke halaman). Aturan & standar kedua medium ada di §4 |
+| 2026-12-30   | **Grid field form maksimal 3 kolom per baris** (`sm:grid-cols-2 lg:grid-cols-3`) ditetapkan sebagai standar semua form tambah/ubah (acuan Program Studi `/create`); section Status & Pengaturan diturunkan dari `xl:grid-cols-4` ke pola 3 kolom yang sama. Grid dashboard/showcase tidak berubah |

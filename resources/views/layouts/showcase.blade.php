@@ -154,19 +154,12 @@
             </div>
         @else
             <div class="flex items-center gap-2.5">
-                <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="28" height="40" class="h-6 w-auto shrink-0 rounded-md object-cover" />
+                <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="36" height="36" class="h-9 w-auto shrink-0 rounded-md object-cover" />
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.tenantName') }}</span>
             </div>
         @endif
 
         <div class="flex items-center gap-2 sm:gap-3">
-            @if (auth()->user()?->isAdministrator())
-                <a href="https://wa.me/6281370000475" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-2 rounded-full border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-800 transition-colors hover:border-gray-400 hover:bg-gray-50 sm:inline-flex dark:border-gray-700 dark:text-white/90 dark:hover:border-gray-600 dark:hover:bg-white/5">
-                    <x-svg.headset class="size-4" />
-                    {{ __('apps.needHelp') }}
-                </a>
-            @endif
-
             @if (! empty($activePeriodeLabel))
                 <span class="hidden items-center rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 lg:inline-flex dark:bg-white/5 dark:text-gray-300">{{ $activePeriodeLabel }}</span>
             @endif

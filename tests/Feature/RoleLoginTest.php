@@ -1,6 +1,10 @@
 <?php
 
+use App\Mail\MagicLinkMail;
+use App\Models\MagicLoginToken;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -8,15 +12,15 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
-    $this->adminAdmisi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
+    $this->adminAdmisi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
     $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
     $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
-    $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
+    $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
 });
 
 test('akun admin admisi ter-seed dengan role dan akses dua modul', function () {
     expect($this->adminAdmisi->role)->toBe(User::ROLE_ADMIN_ADMISI)
-        ->and($this->adminAdmisi->modules())->toBe(['eadmisi', 'eportal'])
+        ->and($this->adminAdmisi->modules())->toBe(['eadmisi', 'eportal', 'epembayaran'])
         ->and($this->adminAdmisi->homePath())->toBe('/apps')
         ->and($this->adminAdmisi->roleLabel())->toBe(__('header.userRoleAdminAdmisi'))
         ->and($this->adminAdmisi->hasModuleAccess('eportal'))->toBeTrue()
@@ -75,30 +79,36 @@ test('beranda / mengarahkan tiap role ke path sesuai role-nya', function () {
     $this->actingAs($this->calon)->get('/')->assertRedirect('/calon/dashboard');
 });
 
-test('login sebagai admin admisi diarahkan ke pemilih modul', function () {
-    // Captcha dibuat lewat GET /signin (session), lalu POST dengan jawaban benar.
-    $this->get('/signin')->assertOk();
-    $answer = session('captcha_answer');
+test('login magic link sebagai admin admisi diarahkan ke pemilih modul', function () {
+    Mail::fake();
 
-    $response = $this->post('/signin', [
-        'email' => 'admin.admisi@ecampuz.com',
-        'password' => 'ecampuz^_^',
-        'captcha' => $answer,
-    ]);
+    $this->post('/signin', ['email' => 'muhargawibowo@gmail.com'])
+        ->assertRedirect(route('login.magic.sent'));
 
-    $response->assertRedirect('/apps');
+    Mail::assertSent(MagicLinkMail::class, fn ($mail) => $mail->hasTo('muhargawibowo@gmail.com'));
+
+    $token = MagicLoginToken::where('user_id', $this->adminAdmisi->id)->latest('id')->firstOrFail();
+    $plain = null;
+    // Token mentah dikirim lewat URL di mailable — ambil dari URL hasil generate ulang tidak mungkin,
+    // jadi verifikasi memakai token dari mail yang tertangkap.
+    $captured = null;
+    Mail::assertSent(MagicLinkMail::class, function ($mail) use (&$captured) {
+        $captured = $mail;
+        return true;
+    });
+    preg_match('/token=([^&]+)/', $captured->url, $m);
+    $plain = urldecode($m[1] ?? '');
+
+    $this->get($captured->url)->assertRedirect('/apps');
     $this->assertAuthenticatedAs($this->adminAdmisi);
+    expect(MagicLoginToken::find($token->id)->used_at)->not->toBeNull();
 });
 
-test('login sebagai admin lama tetap langsung ke dashboard eAdmisi', function () {
-    $this->get('/signin')->assertOk();
-    $answer = session('captcha_answer');
+test('login magic link sebagai admin lama tetap langsung ke dashboard eAdmisi', function () {
+    $url = magicLinkUrlFor($this->admin);
 
-    $this->post('/signin', [
-        'email' => 'eadmisi@admin.com',
-        'password' => 'ecampuz^_^',
-        'captcha' => $answer,
-    ])->assertRedirect('/eadmisi/dashboard');
+    $this->get($url)->assertRedirect('/eadmisi/dashboard');
+    $this->assertAuthenticatedAs($this->admin);
 });
 
 test('akun administrator ter-seed dengan role dan showcase penuh', function () {
@@ -113,15 +123,8 @@ test('akun administrator ter-seed dengan role dan showcase penuh', function () {
         ->and($this->administrator->isEadmisiAdmin())->toBeTrue();
 });
 
-test('administrator login diarahkan ke showcase katalog paket dan hanya modul ada yang bisa diklik', function () {
-    $this->get('/signin')->assertOk();
-    $answer = session('captcha_answer');
-
-    $this->post('/signin', [
-        'email' => 'admin.admin@ecampuz.com',
-        'password' => 'ecampuz^_^',
-        'captcha' => $answer,
-    ])->assertRedirect('/apps');
+test('administrator login magic link diarahkan ke showcase katalog paket dan hanya modul ada yang bisa diklik', function () {
+    $this->get(magicLinkUrlFor($this->administrator))->assertRedirect('/apps');
 
     $this->actingAs($this->administrator)
         ->get('/apps')
@@ -149,13 +152,16 @@ test('struktur path modul eAdmisi memakai prefix /eadmisi dan path lama tidak ad
     $this->actingAs($this->adminAdmisi)->get('/program-studi')->assertNotFound();
 });
 
-test('login sebagai calon tetap langsung ke dashboard calon', function () {
-    $this->get('/signin')->assertOk();
-    $answer = session('captcha_answer');
-
-    $this->post('/signin', [
-        'email' => 'eadmisi@user.com',
-        'password' => 'ecampuz^_^',
-        'captcha' => $answer,
-    ])->assertRedirect('/calon/dashboard');
+test('login magic link sebagai calon tetap langsung ke dashboard calon', function () {
+    $this->get(magicLinkUrlFor($this->calon))->assertRedirect('/calon/dashboard');
+    $this->assertAuthenticatedAs($this->calon);
 });
+
+
+/** Hasilkan URL magic link bertanda tangan untuk user (pemakaian test). */
+function magicLinkUrlFor(User $user): string
+{
+    $token = MagicLoginToken::issueFor($user);
+
+    return URL::signedRoute('login.magic.verify', ['token' => $token]);
+}

@@ -27,17 +27,18 @@
             <!-- Tenant (desktop only) -->
             <span class="hidden h-6 w-px bg-gray-200 xl:block dark:bg-gray-800"></span>
             <div class="hidden items-center gap-2.5 xl:flex">
-                <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="28" height="40" class="h-6 w-auto shrink-0 rounded-md object-cover" />
+                <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="36" height="36" class="h-9 w-auto shrink-0 rounded-md object-cover" />
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.tenantName') }}</span>
             </div>
 
             <!-- Logo (mobile only): brand mengikuti modul yang sedang dibuka -->
             @php
-                $headerIsEspmi = request()->is('espmi*');
-                $headerBrandName = $headerIsEspmi ? __('apps.espmi.name') : __('login.appName');
+                $headerModule = \App\Helpers\MenuHelper::currentModule();
+                $headerBrandName = $headerModule['name'] ?? __('login.appName');
+                $headerBrandLogo = $headerModule['logo'] ?? '/assets/images/logo/logo-app.png';
             @endphp
             <a href="/" class="flex items-center gap-2.5 xl:hidden">
-                <img src="/assets/images/logo/logo-app.png" alt="{{ $headerBrandName }}" width="36" height="36" class="size-9 shrink-0 rounded-lg object-cover" />
+                <img src="{{ $headerBrandLogo }}" alt="{{ $headerBrandName }}" width="36" height="36" class="size-9 shrink-0 rounded-lg object-cover" />
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $headerBrandName }}</span>
             </a>
 

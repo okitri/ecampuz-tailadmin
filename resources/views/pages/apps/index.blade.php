@@ -24,7 +24,7 @@
             <section class="relative overflow-hidden rounded-3xl border border-brand-100 bg-brand-25 px-6 py-10 text-center dark:border-brand-500/20 dark:bg-brand-500/5">
                 <div class="pointer-events-none absolute inset-0 opacity-60 dark:opacity-20" style="background-image: radial-gradient(circle, var(--color-brand-200) 1px, transparent 1px); background-size: 28px 28px;"></div>
                 <div class="relative flex flex-col items-center">
-                    <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="72" height="72" class="size-18 rounded-2xl object-cover shadow-theme-sm" />
+                    <img src="/assets/images/logo/logo-ski.png" alt="{{ __('login.tenantShort') }}" width="108" height="108" class="size-27 rounded-2xl object-cover" />
                     <h1 class="mt-5 text-2xl font-bold tracking-wide text-gray-900 uppercase sm:text-3xl dark:text-white/90">{{ __('login.tenantName') }}</h1>
                     <span class="mt-4 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-1.5 text-sm font-semibold text-white shadow-theme-xs">
                         <x-svg.crown class="size-4" />

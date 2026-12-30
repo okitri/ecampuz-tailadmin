@@ -8,16 +8,18 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
-    $this->multi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
-    $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
+    $this->multi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
+    $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
 });
 
 test('komponen tooltip terdaftar dan hanya tampil saat teks terpotong', function () {
     $js = file_get_contents(resource_path('js/ui/tooltip.js'));
     $index = file_get_contents(resource_path('js/ui/index.js'));
 
-    expect($js)->toContain('scrollWidth > el.clientWidth')
-        ->and($js)->toContain('scrollHeight > el.clientHeight')
+    expect($js)->toContain('t.scrollWidth > t.clientWidth')
+        ->and($js)->toContain('t.scrollHeight > t.clientHeight')
+
+        ->and($js)->toContain('dataset.tooltipText')
         ->and($index)->toContain("Alpine.data('uiTooltip', tooltip)");
 
     expect(file_exists(resource_path('views/components/ui/tooltip/index.blade.php')))->toBeTrue();

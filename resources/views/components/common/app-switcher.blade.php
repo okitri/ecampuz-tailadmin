@@ -6,8 +6,9 @@
     item disabled), persis seperti halaman showcase /apps.
     Perpindahan ke modul role lain dilakukan lewat menu "Ubah Peran" di
     dropdown profil. Brand yang ditampilkan mengikuti modul yang sedang
-    dibuka dari path (espmi* = eSPMI, selainnya eAdmisi), fallback ke modul
-    pertama role aktif. Definisi modul dibaca dari AppsController::catalog().
+    dibuka dari path (MenuHelper::currentModuleKey(): espmi/epembayaran/
+    eportal/eadmisi), fallback ke modul pertama role aktif. Definisi modul
+    dibaca dari AppsController::catalog() (key + logo per modul).
 --}}
 @php
     $user = auth()->user();
@@ -20,7 +21,7 @@
             ->all()
         : [];
 
-    $currentKey = request()->is('espmi*') ? 'espmi' : 'eadmisi';
+    $currentKey = \App\Helpers\MenuHelper::currentModuleKey() ?? 'eadmisi';
     $current = collect($modules)->firstWhere('key', $currentKey) ?? ($modules[0] ?? null);
 @endphp
 

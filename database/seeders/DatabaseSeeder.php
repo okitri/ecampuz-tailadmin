@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
 
         // Admin Admisi: multi-role (Admin Admisi + Admin SPMI) via menu Ubah Peran.
         User::updateOrCreate(
-            ['email' => 'admin.admisi@ecampuz.com'],
+            ['email' => 'muhargawibowo@gmail.com'],
             [
                 'name' => 'Rohmadi Anwar',
                 'password' => 'ecampuz^_^',
@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
 
         // Administrator tenant (paket eCampuz NOVA Plus): showcase katalog penuh.
         User::updateOrCreate(
-            ['email' => 'admin.admin@ecampuz.com'],
+            ['email' => 'oxxivinci.art@gmail.com'],
             [
                 'name' => 'Saktiawan Sinaga',
                 'password' => 'ecampuz^_^',

@@ -14,6 +14,7 @@
         data-load-error="{{ __('periode.messages.loadError') }}"
         data-save-error="{{ __('periode.messages.saveError') }}"
         data-showing="{{ __('periode.showing') }}"
+        data-page-of="{{ __('tablePagination.pageOf') }}"
         data-selected-count="{{ __('periode.selectedCount') }}"
         data-mass-delete-desc="{{ __('periode.massDeleteDesc') }}"
         class="space-y-5">

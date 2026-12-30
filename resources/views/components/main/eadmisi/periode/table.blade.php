@@ -81,11 +81,13 @@
         </x-ui.dropdown-menu>
 
         <div class="ms-auto flex items-center gap-2">
-            <x-ui.button variant="outline" size="icon-sm" class="rounded-[10px] text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white" @click="exportCsv()" aria-label="{{ __('periode.exportCsv') }}" title="{{ __('periode.exportCsv') }}">
+            <x-ui.button variant="outline" size="sm" class="h-10 gap-1.5 rounded-[10px] px-3.5 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white" @click="exportCsv()" aria-label="{{ __('periode.exportCsv') }}" title="{{ __('periode.exportCsv') }}">
                 <x-svg.download class="size-4.5" />
+                <span class="hidden xl:inline">{{ __('periode.exportCsv') }}</span>
             </x-ui.button>
-            <x-ui.button variant="outline" size="icon-sm" class="rounded-[10px] text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white" @click="printTable()" aria-label="{{ __('periode.print') }}" title="{{ __('periode.print') }}">
+            <x-ui.button variant="outline" size="sm" class="h-10 gap-1.5 rounded-[10px] px-3.5 text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white" @click="printTable()" aria-label="{{ __('periode.print') }}" title="{{ __('periode.print') }}">
                 <x-svg.printer class="size-4.5" />
+                <span class="hidden xl:inline">{{ __('periode.print') }}</span>
             </x-ui.button>
         </div>
     </div>
@@ -104,7 +106,7 @@
                 {{ __('periode.loading') }}
             </span>
 
-            <span x-show="!hasMore && rows.length > 0 && !loading" x-cloak class="inline-flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500">
+            <span x-show="isInfinite && !hasMore && rows.length > 0 && !loading" x-cloak class="inline-flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500">
                 <x-svg.check-circle class="size-4 text-green-500" />
                 {{ __('periode.endOfData') }}
             </span>
@@ -184,8 +186,9 @@
                             </td>
                             <td class="{{ $tdClass }}" x-text="row.no"></td>
                             <td class="{{ $tdClass }}">
-                                <div class="flex items-center gap-1.5">
-                                    <x-ui.button variant="outline" size="icon-xs" class="{{ $eyeButtonClass }}" @click="openDetail(row)" x-bind:aria-label="row.tahun_akademik + ' ' + row.semester">
+                                {{-- Mode aksi "menu": Detail + titik-tiga (existing) --}}
+                                <div x-show="$store.preferences.rowActions === 'menu'" class="flex items-center gap-1.5">
+                                    <x-ui.button variant="outline" size="icon-xs" class="{{ $eyeButtonClass }}" @click="openDetail(row)" x-bind:aria-label="row.tahun_akademik + ' ' + row.semester" title="{{ __('periode.detail') }}">
                                         <x-svg.eye class="size-4" />
                                     </x-ui.button>
 
@@ -215,6 +218,22 @@
                                             </x-ui.dropdown-menu.item>
                                         </x-ui.dropdown-menu.content>
                                     </x-ui.dropdown-menu>
+                                </div>
+
+                                {{-- Mode aksi "all" (default): semua aksi ikon langsung tampil --}}
+                                <div x-show="$store.preferences.rowActions === 'all'" class="flex items-center gap-1.5" x-cloak>
+                                    <x-ui.button variant="outline" size="icon-xs" class="{{ $eyeButtonClass }}" @click="openDetail(row)" x-bind:aria-label="row.tahun_akademik + ' ' + row.semester" title="{{ __('periode.detail') }}">
+                                        <x-svg.eye class="size-4" />
+                                    </x-ui.button>
+                                    <x-ui.button variant="outline" size="icon-xs" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white" @click="openEdit(row)" x-bind:aria-label="'{{ __('periode.edit') }} ' + row.tahun_akademik + ' ' + row.semester" title="{{ __('periode.edit') }}">
+                                        <x-svg.pencil class="size-4" />
+                                    </x-ui.button>
+                                    <x-ui.button x-show="!row.is_active" variant="outline" size="icon-xs" class="border-green-200 text-green-600 hover:bg-green-50 hover:text-green-700 dark:border-green-500/30 dark:text-green-400 dark:hover:bg-green-500/10" @click="activate(row)" x-bind:aria-label="'{{ __('periode.activate') }} ' + row.tahun_akademik + ' ' + row.semester" title="{{ __('periode.activate') }}">
+                                        <x-svg.check-circle class="size-4" />
+                                    </x-ui.button>
+                                    <x-ui.button variant="outline" size="icon-xs" class="border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10" @click="requestDelete(row)" x-bind:aria-label="'{{ __('periode.delete') }} ' + row.tahun_akademik + ' ' + row.semester" title="{{ __('periode.delete') }}">
+                                        <x-svg.trash-bin class="size-4" />
+                                    </x-ui.button>
                                 </div>
                             </td>
                             <td class="{{ $tdClass }} font-medium text-gray-800 dark:text-white/90" x-show="columns.tahun_akademik" x-text="row.tahun_akademik"></td>
@@ -253,6 +272,73 @@
             </table>
 
             {{-- Sentinel infinite scroll di dalam area scroll tabel --}}
-            <div x-ref="sentinel" class="h-px" aria-hidden="true"></div>
+            <div x-ref="sentinel" x-show="isInfinite" class="h-px" aria-hidden="true"></div>
         </div>
     </div>
+    {{-- Pagination bernomor (mode "paged") — format komponen <x-ui.pagination> TailAdmin --}}
+    <div x-show="isPaged" x-cloak class="mt-4 print:hidden">
+        {{-- Mobile (< sm): x/y + chevron --}}
+        <div class="flex w-full items-center justify-between sm:hidden">
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-400">
+                <span x-text="page || 1"></span>/<span x-text="lastPage"></span>
+            </span>
+            <div class="flex items-center gap-2">
+                <x-ui.button variant="outline" size="icon" class="rounded-lg"
+                    @click="prevPage()" x-bind:disabled="loading || page <= 1"
+                    aria-label="{{ __('tablePagination.previous') }}">
+                    <x-svg.chevron-left class="size-5 rtl:rotate-180" />
+                </x-ui.button>
+                <x-ui.button variant="outline" size="icon" class="rounded-lg"
+                    @click="nextPage()" x-bind:disabled="loading || !hasMore"
+                    aria-label="{{ __('tablePagination.next') }}">
+                    <x-svg.chevron-right class="size-5 rtl:rotate-180" />
+                </x-ui.button>
+            </div>
+        </div>
+
+        {{-- Desktop (>= sm): prev + nomor halaman + next --}}
+        <div class="hidden items-center justify-between gap-3 sm:flex">
+            <p class="text-sm text-gray-500 dark:text-gray-400" x-show="rows.length > 0" x-text="pageText()"></p>
+            <span x-show="rows.length === 0"></span>
+
+            <x-ui.pagination class="mx-0 w-auto justify-start">
+                <x-ui.pagination.content class="gap-1.5">
+                    <x-ui.pagination.item>
+                        <button type="button" data-slot="pagination-link" aria-label="{{ __('tablePagination.previous') }}"
+                            class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-gray-300/50 disabled:pointer-events-none disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                            @click="prevPage()" x-bind:disabled="loading || page <= 1" x-bind:aria-disabled="page <= 1 ? 'true' : null">
+                            <x-svg.chevron-left data-icon="inline-start" class="size-5 rtl:rotate-180" />
+                        </button>
+                    </x-ui.pagination.item>
+
+                    <template x-for="(item, index) in pages" :key="typeof item === 'number' ? item : 'ellipsis-' + index">
+                        <x-ui.pagination.item>
+                            <template x-if="typeof item === 'string'">
+                                <x-ui.pagination.ellipsis />
+                            </template>
+                            <template x-if="typeof item === 'number'">
+                                <button type="button" data-slot="pagination-link"
+                                    x-bind:data-active="(page || 1) === item ? 'true' : 'false'"
+                                    x-bind:aria-current="(page || 1) === item ? 'page' : null"
+                                    x-bind:aria-label="'{{ __('tablePagination.page') }} ' + item"
+                                    x-bind:class="(page || 1) === item
+                                        ? 'inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-transparent bg-brand-500 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-brand-600 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-brand-500/20 dark:bg-brand-500 dark:hover:bg-brand-600'
+                                        : 'inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-sm font-medium text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-gray-300/50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50'"
+                                    x-bind:disabled="loading"
+                                    @click="goToPage(item)" x-text="item"></button>
+                            </template>
+                        </x-ui.pagination.item>
+                    </template>
+
+                    <x-ui.pagination.item>
+                        <button type="button" data-slot="pagination-link" aria-label="{{ __('tablePagination.next') }}"
+                            class="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-gray-300 bg-transparent text-gray-700 shadow-theme-xs transition-colors hover:bg-gray-50 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-gray-300/50 disabled:pointer-events-none disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700/50"
+                            @click="nextPage()" x-bind:disabled="loading || !hasMore" x-bind:aria-disabled="!hasMore ? 'true' : null">
+                            <x-svg.chevron-right data-icon="inline-end" class="size-5 rtl:rotate-180" />
+                        </button>
+                    </x-ui.pagination.item>
+                </x-ui.pagination.content>
+            </x-ui.pagination>
+        </div>
+    </div>
+

@@ -57,6 +57,10 @@ return [
         'title' => 'Profile | TailAdmin - Laravel Admin Dashboard Template',
         'description' => 'Manage your personal information, security settings, and preference on the TailAdmin Profile page.',
     ],
+    '/settings' => [
+        'title' => 'Pengaturan | eCampuz',
+        'description' => 'Pengaturan preferensi tampilan tabel data — tombol aksi baris dan mode pagination.',
+    ],
     '/dashboard' => [
         'title' => 'Dashboard | eAdmisi',
         'description' => 'Dashboard eAdmisi — ringkasan pendaftar, keuangan formulir, antrean wawancara, dan prospek CRM.',
@@ -77,9 +81,29 @@ return [
         'title' => 'Pilih Modul | SKI University',
         'description' => 'Pilih modul aplikasi yang tersedia sesuai hak akses role Anda di SKI University.',
     ],
+    '/eadmisi/program-studi/create' => [
+        'title' => 'Tambah Program Studi | eAdmisi',
+        'description' => 'Form tambah program studi eAdmisi — kode & label, identitas, serta status dan pengaturan.',
+    ],
+    '/eadmisi/program-studi/{id}' => [
+        'title' => 'Detail Program Studi | eAdmisi',
+        'description' => 'Detail program studi eAdmisi dengan layout section yang sama seperti form tambah data.',
+    ],
+    '/eadmisi/program-studi/{id}/edit' => [
+        'title' => 'Ubah Program Studi | eAdmisi',
+        'description' => 'Form ubah program studi eAdmisi — kode & label, identitas, serta status dan pengaturan.',
+    ],
+    '/epembayaran/dashboard' => [
+        'title' => 'Dashboard ePembayaran | SKI University',
+        'description' => 'Sistem Informasi Pembayaran Mahasiswa — pemasukan tagihan, pembayaran terverifikasi, tunggakan, dan distribusi pembayaran.',
+    ],
     '/eportal/dashboard' => [
         'title' => 'Dashboard ePortal | SKI University',
         'description' => 'Portal Akademik Mahasiswa dan Dosen SKI University.',
+    ],
+    '/epembayaran/dashboard' => [
+        'title' => 'Dashboard ePembayaran | SKI University',
+        'description' => 'Sistem Informasi Pembayaran Mahasiswa — pemasukan tagihan, pembayaran terverifikasi, tunggakan, dan distribusi pembayaran.',
     ],
     '/espmi/dashboard' => [
         'title' => 'Dashboard eSPMI | SKI University',

@@ -13,7 +13,7 @@
 
             <x-ui.button variant="outline" size="sm" as="a" href="{{ route('apps.index') }}" class="gap-1.5 rounded-lg">
                 <x-svg.layout-grid class="size-4" />
-                {{ __('eportal.allApps') }}
+                {{ __('apps.allModules') }}
             </x-ui.button>
         </div>
 

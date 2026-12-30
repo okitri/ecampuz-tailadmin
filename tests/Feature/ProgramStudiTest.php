@@ -40,12 +40,84 @@ test('admin dapat membuka halaman program studi', function () {
         ->assertSee(__('programStudi.table.name'))
         ->assertSee(__('programStudi.table.level'))
         ->assertSee(__('programStudi.table.jurusan'))
-        ->assertSee(__('programStudi.form.codeSection'))
-        ->assertSee(__('programStudi.form.labelNim'))
-        ->assertSee(__('programStudi.form.passingGrade'))
         ->assertSee(__('programStudi.table.status'))
         ->assertSee(__('programStudi.deleteSelected'))
         ->assertDontSee(__('programStudi.loadMore'));
+});
+
+test('form tambah/ubah program studi memakai new page dengan semua section', function () {
+    $this->actingAs($this->admin)
+        ->get('/eadmisi/program-studi/create')
+        ->assertOk()
+        ->assertSee(__('programStudi.form.createTitle'))
+        ->assertSee(__('programStudi.form.codeSection'))
+        ->assertSee(__('programStudi.form.identitySection'))
+        ->assertSee(__('programStudi.form.settingsSection'))
+        ->assertSee(__('programStudi.form.labelNim'))
+        ->assertSee(__('programStudi.form.passingGrade'));
+
+    $this->seed(ProgramStudiSeeder::class);
+    $target = ProgramStudi::query()->where('kode', '1101')->firstOrFail();
+
+    $this->actingAs($this->admin)
+        ->get("/eadmisi/program-studi/{$target->id}/edit")
+        ->assertOk()
+        ->assertSee(__('programStudi.form.editTitle'))
+        ->assertSee('Teknik Informatika');
+
+    // Calon ditolak pada kedua halaman form.
+    $this->actingAs($this->calon)->get('/eadmisi/program-studi/create')->assertForbidden();
+    $this->actingAs($this->calon)->get("/eadmisi/program-studi/{$target->id}/edit")->assertForbidden();
+});
+
+test('halaman form program studi tidak membocorkan JS Alpine sebagai teks', function () {
+    $this->actingAs($this->admin)
+        ->get('/eadmisi/program-studi/create')
+        ->assertOk()
+        ->assertSee('x-data="programStudiForm"', false)
+        ->assertSee('data-submit-url=', false)
+        ->assertSee(__('programStudi.form.save'))
+        ->assertDontSee('Object.fromEntries', false)
+        ->assertDontSee('payload.errors', false);
+});
+
+test('grid field form program studi maksimal 3 kolom per baris', function () {
+    $this->actingAs($this->admin)
+        ->get('/eadmisi/program-studi/create')
+        ->assertOk()
+        ->assertSee('sm:grid-cols-2 lg:grid-cols-3', false)
+        ->assertDontSee('xl:grid-cols-4', false);
+
+    $rules = file_get_contents(resource_path('../design-rules.md'));
+    expect($rules)->toContain('maksimal 3 kolom per baris');
+});
+
+test('detail program studi memakai new page dengan layout section sama seperti form', function () {
+    $this->seed(ProgramStudiSeeder::class);
+    $target = ProgramStudi::query()->where('kode', '1101')->firstOrFail();
+
+    $this->actingAs($this->admin)
+        ->get("/eadmisi/program-studi/{$target->id}")
+        ->assertOk()
+        ->assertSee(__('programStudi.detailTitle'))
+        ->assertSee(__('programStudi.form.codeSection'))
+        ->assertSee(__('programStudi.form.identitySection'))
+        ->assertSee(__('programStudi.form.settingsSection'))
+        ->assertSee('Teknik Informatika')
+        ->assertSee('1101')
+        ->assertSee(__('programStudi.edit'));
+
+    $this->actingAs($this->calon)
+        ->get("/eadmisi/program-studi/{$target->id}")
+        ->assertForbidden();
+});
+
+test('guest diarahkan ke signin dari halaman form program studi', function () {
+    $this->seed(ProgramStudiSeeder::class);
+    $target = ProgramStudi::query()->where('kode', '1101')->firstOrFail();
+
+    $this->get('/eadmisi/program-studi/create')->assertRedirect(route('signin'));
+    $this->get("/eadmisi/program-studi/{$target->id}/edit")->assertRedirect(route('signin'));
 });
 
 test('data dimuat 10 per batch dengan meta paginasi dan urutan kode', function () {

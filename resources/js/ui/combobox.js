@@ -26,6 +26,14 @@ export default (config = {}) => ({
         if (this.value === value && !this.query) this.query = label;
     },
 
+    /** Sinkronkan nilai dari luar (mis. x-bind:value ke store) tanpa loop event. */
+    init() {
+        this.$watch('value', (value) => {
+            const label = this.options[value] ?? null;
+            if (!this.open) this.query = label ?? '';
+        });
+    },
+
     matches(label) {
         return !this.filtering || !this.query.trim() || label.toLowerCase().includes(this.query.trim().toLowerCase());
     },
@@ -61,7 +69,14 @@ export default (config = {}) => ({
     pick(value) {
         this.value = value;
         this.query = this.options[value] ?? '';
-        this.$dispatch('change', { value });
+        // Dispatch dari elemen di scope asli combobox (bukan dari clone
+        // teleport di <body>) agar bubbling-nya mencapai handler induk.
+        (this.$refs.input ?? this.$el).dispatchEvent(new CustomEvent('change', {
+            detail: { value },
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        }));
         this.close();
         this.$refs.input?.focus();
     },
@@ -70,7 +85,12 @@ export default (config = {}) => ({
         this.value = null;
         this.query = '';
         this.filtering = false;
-        this.$dispatch('change', { value: null });
+        (this.$refs.input ?? this.$el).dispatchEvent(new CustomEvent('change', {
+            detail: { value: null },
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        }));
         this.$refs.input?.focus();
     },
 

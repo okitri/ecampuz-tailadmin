@@ -6,14 +6,51 @@ class MenuHelper
 {
     public static function getMenuGroups(?string $role = null)
     {
+        $user = auth()->user();
+        $active = $user?->activeRole();
+
         return match (true) {
-            $role === 'calon-mahasiswa' => self::calonGroups(),
-            // Menu ditentukan modul yang sedang dibuka (disimpan di session
-            // saat user memilih kartu modul di halaman Apps), bukan hanya role.
+            $role === 'calon-mahasiswa' || $active === 'calon-mahasiswa' => self::calonGroups(),
+            // Menu mengikuti modul yang sedang dibuka; di halaman netral
+            // (mis. /settings, /profile) mengikuti modul dari role aktif —
+            // bukan selalu menu eAdmisi (yang akan 403 untuk Admin SPMI).
             request()->is('eportal*') => self::eportalGroups(),
             request()->is('espmi*') => self::espmiGroups(),
+            request()->is('epembayaran*') => self::epembayaranGroups(),
+            $active === 'admin-spmi' => self::espmiGroups(),
+            $user?->hasModuleAccess('espmi') && !$user->isEadmisiAdmin() => self::espmiGroups(),
             default => self::adminGroups(),
         };
+    }
+
+    /**
+     * Modul yang sedang dibuka berdasarkan path URL (prefix modul).
+     * Dipakai bersama sidebar, app switcher, dan header mobile agar brand
+     * aplikasi selalu mengikuti modul aktif — bukan hardcode per layout.
+     * Mengembalikan key katalog (eadmisi|espmi|epembayaran|eportal) atau null.
+     */
+    public static function currentModuleKey(): ?string
+    {
+        return match (true) {
+            request()->is('espmi*') => 'espmi',
+            request()->is('epembayaran*') => 'epembayaran',
+            request()->is('eportal*') => 'eportal',
+            request()->is('eadmisi*') => 'eadmisi',
+            default => null,
+        };
+    }
+
+    /** Definisi modul aktif saat ini dari katalog AppsController (termasuk logo). */
+    public static function currentModule(): ?array
+    {
+        $key = self::currentModuleKey();
+
+        if ($key === null) {
+            return null;
+        }
+
+        return collect(app(\App\Http\Controllers\AppsController::class)->catalog())
+            ->firstWhere('key', $key);
     }
 
     private static function eportalGroups()
@@ -23,7 +60,6 @@ class MenuHelper
                 'title' => '',
                 'items' => [
                     ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/eportal/dashboard'],
-                    ['icon' => 'layout-grid', 'name' => 'sidebar.items.allApps', 'path' => '/apps'],
                 ],
             ],
             [
@@ -66,6 +102,127 @@ class MenuHelper
                     ['icon' => 'link', 'name' => 'sidebar.items.integrasiSister', 'path' => '#', 'subItems' => []],
                     ['icon' => 'graduation-cap', 'name' => 'sidebar.items.integrasiAkademik', 'path' => '#', 'subItems' => []],
                     ['icon' => 'gear', 'name' => 'sidebar.items.pengaturanSistem', 'path' => '#', 'subItems' => []],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Menu ePembayaran — struktur sesuai sitemap modul:
+     * Beranda | Master Data (Akademik, Penerimaan, Referensi Keuangan)
+     * | Transaksi (Tagihan, Pembayaran, Token Pendaftaran, Integrasi Bank)
+     * | Pengaturan (Tarif & Potongan, Periode, Manajemen Pengguna).
+     * Item bertingkat memakai subItems; halaman rinciannya belum dibangun (`#`).
+     */
+    private static function epembayaranGroups()
+    {
+        $sub = fn (string $icon, string $name) => ['icon' => $icon, 'name' => $name, 'path' => '#'];
+
+        return [
+            [
+                'title' => '',
+                'items' => [
+                    ['icon' => 'dashboard', 'name' => 'sidebar.items.beranda', 'path' => '/epembayaran/dashboard'],
+                ],
+            ],
+            [
+                'title' => 'sidebar.groups.dataMaster',
+                'items' => [
+                    [
+                        'icon' => 'graduation-cap', 'name' => 'sidebar.items.akademik', 'path' => '#',
+                        'subItems' => [
+                            $sub('users', 'sidebar.items.mahasiswa'),
+                            $sub('building', 'sidebar.items.fakultas'),
+                            $sub('graduation-cap', 'sidebar.items.programStudi'),
+                            $sub('layers', 'sidebar.items.jenjang'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'user-plus', 'name' => 'sidebar.items.penerimaan', 'path' => '#',
+                        'subItems' => [
+                            $sub('route', 'sidebar.items.jalurMasuk'),
+                            $sub('waves', 'sidebar.items.gelombang'),
+                            $sub('clipboard-list', 'sidebar.items.kelompokUjian'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'wallet', 'name' => 'sidebar.items.referensiKeuangan', 'path' => '#',
+                        'subItems' => [
+                            $sub('calendar', 'sidebar.items.jenisPeriode'),
+                            $sub('banknote', 'sidebar.items.ukt'),
+                            $sub('receipt', 'sidebar.items.jenisBiaya'),
+                            $sub('credit-card', 'sidebar.items.jenisPembayaran'),
+                            $sub('percent', 'sidebar.items.statusCicilan'),
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'sidebar.groups.transaction',
+                'items' => [
+                    [
+                        'icon' => 'receipt', 'name' => 'sidebar.items.tagihan', 'path' => '#',
+                        'subItems' => [
+                            $sub('gear', 'sidebar.items.pengaturanTagihan'),
+                            $sub('history', 'sidebar.items.riwayatPengaturanTagihan'),
+                            $sub('users', 'sidebar.items.tagihanBelumDiatur'),
+                            $sub('pencil', 'sidebar.items.ubahTagihanKolektif'),
+                            $sub('trash-bin', 'sidebar.items.hapusTagihanKolektif'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'credit-card', 'name' => 'sidebar.items.pembayaran', 'path' => '#',
+                        'subItems' => [
+                            $sub('wallet', 'sidebar.items.pembayaranManual'),
+                            $sub('check-circle', 'sidebar.items.verifikasiPembayaran'),
+                            $sub('undo', 'sidebar.items.batalkanVerifikasi'),
+                            $sub('x-circle', 'sidebar.items.batalkanPembayaran'),
+                            $sub('calendar', 'sidebar.items.ubahTanggalPembayaran'),
+                            $sub('printer', 'sidebar.items.cetakUlangKuitansi'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'key', 'name' => 'sidebar.items.tokenPendaftaran', 'path' => '#',
+                        'subItems' => [
+                            $sub('key', 'sidebar.items.tokenPendaftaran'),
+                            $sub('history', 'sidebar.items.riwayatTokenPendaftaran'),
+                            $sub('database', 'sidebar.items.dataTokenPendaftaran'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'plug', 'name' => 'sidebar.items.integrasiBank', 'path' => '#',
+                        'subItems' => [
+                            $sub('receipt', 'sidebar.items.tagihanP2h'),
+                            $sub('link', 'sidebar.items.inquiryH2h'),
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'title' => 'sidebar.groups.settings',
+                'items' => [
+                    [
+                        'icon' => 'percent', 'name' => 'sidebar.items.tarifPotongan', 'path' => '#',
+                        'subItems' => [
+                            $sub('layers', 'sidebar.items.tarifPerAngkatan'),
+                            $sub('building', 'sidebar.items.fakultasBelumAturTarif'),
+                            $sub('banknote', 'sidebar.items.biayaPendaftaran'),
+                            $sub('receipt', 'sidebar.items.potonganPembayaran'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'calendar', 'name' => 'sidebar.items.periode', 'path' => '#',
+                        'subItems' => [
+                            $sub('calendar', 'sidebar.items.periodePembayaran'),
+                        ],
+                    ],
+                    [
+                        'icon' => 'users', 'name' => 'sidebar.items.manajemenPengguna', 'path' => '#',
+                        'subItems' => [
+                            $sub('shield-check', 'sidebar.items.grupPengguna'),
+                            $sub('users', 'sidebar.items.pengguna'),
+                        ],
+                    ],
                 ],
             ],
         ];
@@ -194,6 +351,30 @@ class MenuHelper
             'messages' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></g></svg>',
             'user-check' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></g></svg>',
             'users' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></g></svg>',
+
+            'building' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 10h2a2 2 0 0 1 2 2v9"/><path d="M2 21h20"/><path d="M8 7h2m-2 4h2m-2 4h2m4-4h.01"/></svg>',
+
+            'layers' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
+
+            'waves' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>',
+
+            'banknote' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
+
+            'percent' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+
+            'receipt' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>',
+
+            'credit-card' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>',
+
+            'plug' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 2v4"/><path d="M15 2v4"/><path d="M5 6h14a2 2 0 0 1 2 2v3a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7V8a2 2 0 0 1 2-2Z"/></svg>',
+
+            'undo' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+
+            'x-circle' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+
+            'database' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>',
+
+            'key' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>',
             'shield-check' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></g></svg>',
             'layout-dashboard' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></g></svg>',
             'history' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></g></svg>',

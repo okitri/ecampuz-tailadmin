@@ -85,26 +85,32 @@
                     <span class="{{ $divider }}"></span>
                 </div>
 
-                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div class="mt-4 grid gap-4 sm:grid-cols-2" x-data="{ provinsi: @js(old('provinsi', $biodata?->provinsi)), kabupatenKota: @js(old('kabupaten_kota', $biodata?->kabupaten_kota)) }">
                     <div>
                         <x-ui.label for="provinsi" class="mb-2">{{ __('biodata.province') }} <span class="text-error-500">*</span></x-ui.label>
-                        <select id="provinsi" name="provinsi" required class="{{ $selectClass }}">
-                            <option value="">{{ __('biodata.provincePlaceholder') }}</option>
-                            @foreach ($provinces as $province)
-                                <option value="{{ $province }}" {{ old('provinsi', $biodata?->provinsi) === $province ? 'selected' : '' }}>{{ $province }}</option>
-                            @endforeach
-                        </select>
+                        <x-ui.combobox :defaultValue="old('provinsi', $biodata?->provinsi)" @change="provinsi = $event.detail.value">
+                            <x-ui.combobox.input id="provinsi" placeholder="{{ __('biodata.provincePlaceholder') }}" show-trigger required aria-required="true" />
+                            <x-ui.combobox.content>
+                                @foreach ($provinces as $province)
+                                    <x-ui.combobox.item value="{{ $province }}">{{ $province }}</x-ui.combobox.item>
+                                @endforeach
+                            </x-ui.combobox.content>
+                        </x-ui.combobox>
+                        <input type="hidden" name="provinsi" x-model="provinsi" required>
                         @error('provinsi') <p class="{{ $fieldError }}">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <x-ui.label for="kabupaten_kota" class="mb-2">{{ __('biodata.city') }} <span class="text-error-500">*</span></x-ui.label>
-                        <select id="kabupaten_kota" name="kabupaten_kota" required class="{{ $selectClass }}">
-                            <option value="">{{ __('biodata.cityPlaceholder') }}</option>
-                            @foreach ($cities as $city)
-                                <option value="{{ $city }}" {{ old('kabupaten_kota', $biodata?->kabupaten_kota) === $city ? 'selected' : '' }}>{{ $city }}</option>
-                            @endforeach
-                        </select>
+                        <x-ui.combobox :defaultValue="old('kabupaten_kota', $biodata?->kabupaten_kota)" @change="kabupatenKota = $event.detail.value">
+                            <x-ui.combobox.input id="kabupaten_kota" placeholder="{{ __('biodata.cityPlaceholder') }}" show-trigger required aria-required="true" />
+                            <x-ui.combobox.content>
+                                @foreach ($cities as $city)
+                                    <x-ui.combobox.item value="{{ $city }}">{{ $city }}</x-ui.combobox.item>
+                                @endforeach
+                            </x-ui.combobox.content>
+                        </x-ui.combobox>
+                        <input type="hidden" name="kabupaten_kota" x-model="kabupatenKota" required>
                         @error('kabupaten_kota') <p class="{{ $fieldError }}">{{ $message }}</p> @enderror
                     </div>
                 </div>

@@ -1,6 +1,6 @@
 @php
     use App\Helpers\MenuHelper;
-    $menuGroups = MenuHelper::getMenuGroups(auth()->user()?->role);
+    $menuGroups = MenuHelper::getMenuGroups(auth()->user()?->activeRole());
 
     // Get current path
     $currentPath = request()->path();
@@ -10,9 +10,30 @@
     class="fixed flex flex-col mt-0 top-0 px-5 start-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out max-xl:duration-200 max-xl:w-[290px] z-50 max-xl:z-101 ltr:border-r rtl:border-l border-gray-200 w-[90px] [.sidebar-expanded_&]:min-w-[290px]"
     x-data="{
         openSubmenus: {},
+        searchQuery: '',
         init() {
             // Auto-open Dashboard menu on page load
             this.initializeActiveMenus();
+        },
+        get normalizedQuery() {
+            return this.searchQuery.trim().toLowerCase();
+        },
+        matches(label) {
+            return !this.normalizedQuery || label.toLowerCase().includes(this.normalizedQuery);
+        },
+        matchesSub(item) {
+            if (!this.normalizedQuery) return true;
+            if (this.matches(item.name)) return true;
+            return (item.subItems ?? []).some((sub) => this.matches(sub.name));
+        },
+        matchesGroup(groupIndex) {
+            if (!this.normalizedQuery) return true;
+            return (this.menuData[groupIndex] ?? []).some((item) => this.matchesSub(item));
+        },
+        isSearchOpen(groupIndex, itemIndex, item) {
+            if (!this.normalizedQuery) return this.isSubmenuOpen(groupIndex, itemIndex);
+            const data = this.menuData[groupIndex]?.[itemIndex] ?? item;
+            return (data.subItems ?? []).some((sub) => this.matches(sub.name));
         },
         initializeActiveMenus() {
             const currentPath = '{{ $currentPath }}';
@@ -48,7 +69,11 @@
         },
         isActive(path) {
             return window.location.pathname === path || (path === '/ai-settings' && window.location.pathname.startsWith('/ai-settings')) || '{{ $currentPath }}' === path.replace(/^\//, '');
-        }
+        },
+        menuData: {{ \Illuminate\Support\Js::from(collect($menuGroups)->map(fn ($g) => collect($g['items'])->map(fn ($i) => [
+            'name' => __($i['name']),
+            'subItems' => collect($i['subItems'] ?? [])->map(fn ($s) => ['name' => __($s['name'])])->values()->all(),
+        ])->values()->all())->values()->all()) }},
     }"
     :class="{
         'translate-x-0': $store.sidebar.isMobileOpen,
@@ -62,12 +87,13 @@
             <x-common.app-switcher />
         @else
             @php
-                $isEspmi = request()->is('espmi*');
-                $brandName = $isEspmi ? __('apps.espmi.name') : __('login.appName');
-                $brandTagline = $isEspmi ? __('apps.espmi.tagline') : __('login.appTagline');
+                $currentModule = \App\Helpers\MenuHelper::currentModule();
+                $brandName = $currentModule['name'] ?? __('login.appName');
+                $brandTagline = $currentModule['tagline'] ?? __('login.appTagline');
+                $brandLogo = $currentModule['logo'] ?? '/assets/images/logo/logo-app.png';
             @endphp
             <a href="/" class="flex min-w-0 items-center gap-3">
-                <img src="/assets/images/logo/logo-app.png" alt="{{ $brandName }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
+                <img src="{{ $brandLogo }}" alt="{{ $brandName }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
                 <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="min-w-0">
                     <x-ui.tooltip :text="$brandName" side="bottom" align="start">
                         <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ $brandName }}</span>
@@ -84,7 +110,7 @@
     <div x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="mb-5 px-1">
         <div class="relative">
             <svg class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <x-ui.input type="search" placeholder="{{ __('sidebar.search') }}" class="h-10 ps-9" />
+            <x-ui.input type="search" x-model="searchQuery" placeholder="{{ __('sidebar.search') }}" class="h-10 ps-9" aria-label="{{ __('sidebar.search') }}" />
         </div>
     </div>
 
@@ -93,7 +119,7 @@
         <nav class="mb-6">
             <div class="flex flex-col gap-4">
                 @foreach ($menuGroups as $groupIndex => $menuGroup)
-                    <div>
+                    <div x-show="matchesGroup({{ $groupIndex }})">
                         @if ($groupIndex > 0)
                             <div class="my-5 border-t border-gray-200 dark:border-gray-800"></div>
                         @endif
@@ -118,7 +144,7 @@
                         <!-- Menu Items -->
                         <ul class="flex flex-col gap-1">
                             @foreach ($menuGroup['items'] as $itemIndex => $item)
-                                <li>
+                                <li x-show="matchesSub(menuData[{{ $groupIndex }}][{{ $itemIndex }}])">
                                     @if (isset($item['subItems']))
                                         <!-- Menu Item with Submenu -->
                                         <button @click="toggleSubmenu({{ $groupIndex }}, {{ $itemIndex }})"
@@ -141,7 +167,7 @@
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex min-w-0 flex-1 items-center gap-2 text-start">
                                                 <x-ui.tooltip :text="__($item['name'])" side="inline-end" align="start">
-                                                    <span class="min-w-0 truncate">{{ __($item['name']) }}</span>
+                                                    <span class="block min-w-0 truncate">{{ __($item['name']) }}</span>
                                                 </x-ui.tooltip>
                                                 @if (!empty($item['new']))
                                                     <span class="absolute ltr:right-10 rtl:left-10"
@@ -160,15 +186,17 @@
                                         </button>
 
                                         <!-- Submenu -->
-                                        <div x-show="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)">
+                                        <div x-show="(isSearchOpen({{ $groupIndex }}, {{ $itemIndex }}, menuData[{{ $groupIndex }}][{{ $itemIndex }}]) || isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)">
                                             <ul class="mt-2 space-y-1 ltr:ml-9 rtl:mr-9">
                                                 @foreach ($item['subItems'] as $subItem)
-                                                    <li>
+                                                    <li x-show="matches('{{ __($subItem['name']) }}')">
                                                         <a href="{{ $subItem['path'] }}" @if(str_starts_with($subItem['path'], '/layout-')) target="_blank" @endif class="menu-dropdown-item"
                                                             :class="isActive('{{ $subItem['path'] }}') ?
                                                                 'menu-dropdown-item-active' :
                                                                 'menu-dropdown-item-inactive'">
-                                                            {{ __($subItem['name']) }}
+                                                            <x-ui.tooltip :text="__($subItem['name'])" side="inline-end" align="start">
+                                                                <span class="block min-w-0 truncate">{{ __($subItem['name']) }}</span>
+                                                            </x-ui.tooltip>
                                                             <span class="flex items-center gap-1 ltr:ml-auto rtl:mr-auto">
                                                                 @if (!empty($subItem['new']))
                                                                     <span
@@ -216,7 +244,7 @@
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex min-w-0 flex-1 items-center gap-2 text-start">
                                                 <x-ui.tooltip :text="__($item['name'])" side="inline-end" align="start">
-                                                    <span class="min-w-0 truncate">{{ __($item['name']) }}</span>
+                                                    <span class="block min-w-0 truncate">{{ __($item['name']) }}</span>
                                                 </x-ui.tooltip>
                                                 @if (!empty($item['new']))
                                                     <span
@@ -232,6 +260,11 @@
                         </ul>
                     </div>
                 @endforeach
+
+                <p x-show="normalizedQuery && !menuData.some((group, gi) => matchesGroup(gi))" x-cloak
+                    class="px-3 py-6 text-center text-sm text-gray-400 dark:text-gray-500">
+                    {{ __('sidebar.searchEmpty') }}
+                </p>
             </div>
         </nav>
 

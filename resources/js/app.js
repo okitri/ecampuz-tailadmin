@@ -5,6 +5,7 @@ import "flatpickr/dist/flatpickr.min.css";
 import "./bootstrap";
 import initCharts from "./components/chart";
 import registerPeriodeTable from "./components/periode-table";
+import registerProgramStudiForm from "./components/program-studi-form";
 import registerProgramStudiTable from "./components/program-studi-table";
 import registerUi from "./ui";
 
@@ -59,6 +60,7 @@ Alpine.data("dropdown", () => ({
 registerUi(Alpine);
 registerPeriodeTable(Alpine);
 registerProgramStudiTable(Alpine);
+registerProgramStudiForm(Alpine);
 
 // Bahasa hanya Inggris & Indonesia (teks UI selalu Inggris; pilihan hanya
 // memengaruhi arah layout). Bahasa Indonesia tidak memakai RTL.
@@ -80,6 +82,25 @@ Alpine.store("direction", {
     },
 });
 
+
+// Preferensi tampilan tabel per pengguna (diatur di halaman Pengaturan >
+// Pengaturan Preferensi; disimpan di localStorage peramban ini).
+// - rowActions: "all" (semua aksi ikon tampil, default) | "menu" (detail + titik-tiga)
+// - pagination: "paged" (Previous/Next, default) | "infinite" (scroll tanpa akhir)
+Alpine.store("preferences", {
+    rowActions: localStorage.getItem("pref-row-actions") === "menu" ? "menu" : "all",
+    pagination: localStorage.getItem("pref-pagination") === "infinite" ? "infinite" : "paged",
+    setRowActions(value) {
+        this.rowActions = value === "menu" ? "menu" : "all";
+        localStorage.setItem("pref-row-actions", this.rowActions);
+        window.dispatchEvent(new CustomEvent("preferences-changed", { detail: { rowActions: this.rowActions } }));
+    },
+    setPagination(value) {
+        this.pagination = value === "infinite" ? "infinite" : "paged";
+        localStorage.setItem("pref-pagination", this.pagination);
+        window.dispatchEvent(new CustomEvent("preferences-changed", { detail: { pagination: this.pagination } }));
+    },
+});
 
 Alpine.start();
 

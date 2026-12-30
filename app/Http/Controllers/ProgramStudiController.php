@@ -33,6 +33,50 @@ class ProgramStudiController extends Controller
     }
 
     /**
+     * Form tambah Program Studi (new page — Form Complexity-Based Pattern).
+     * View bersama `form.blade.php` dipakai juga oleh edit().
+     */
+    public function create(): View
+    {
+        $this->ensureAdmin();
+
+        return view('pages.eadmisi.program-studi.form', [
+            'title' => __('programStudi.form.createTitle'),
+            'programStudi' => null,
+            'submitUrl' => route('program-studi.store'),
+            'method' => 'POST',
+        ]);
+    }
+
+    /**
+     * Halaman detail Program Studi (new page — medium mengikuti form tambahnya:
+     * form kompleks memakai new page, detailnya juga new page dengan layout
+     * section yang sama; lihat Form Complexity-Based Pattern di design-rules.md).
+     */
+    public function show(ProgramStudi $programStudi): View
+    {
+        $this->ensureAdmin();
+
+        return view('pages.eadmisi.program-studi.show', [
+            'title' => __('programStudi.detailTitle'),
+            'programStudi' => $programStudi,
+        ]);
+    }
+
+    /** Form ubah Program Studi (new page). */
+    public function edit(ProgramStudi $programStudi): View
+    {
+        $this->ensureAdmin();
+
+        return view('pages.eadmisi.program-studi.form', [
+            'title' => __('programStudi.form.editTitle'),
+            'programStudi' => $programStudi,
+            'submitUrl' => route('program-studi.update', $programStudi),
+            'method' => 'PUT',
+        ]);
+    }
+
+    /**
      * Data tabel untuk infinite scroll: 10 data per batch (halaman).
      * Urutan default: kode program studi menaik.
      */

@@ -27,6 +27,19 @@ export default (config = {}) => ({
     },
 
     /**
+     * Elemen yang benar-benar ter-render di dalam slot (span truncate dsb.).
+     * Trigger sendiri adalah wrapper `display:contents` — tidak punya box
+     * layout, jadi pengukuran & penjangkaran harus ke anaknya, bukan ke
+     * wrapper (kalau tidak, tooltip selalu jatuh ke pojok kiri atas).
+     */
+    anchorEl() {
+        const el = this.$refs.trigger;
+        if (!el) return null;
+        if (el.clientWidth > 0) return el;
+        return el.querySelector('span, p, div, a, button') ?? el;
+    },
+
+    /**
      * Apakah teks trigger terpotong oleh `truncate` (atau baris terpotong
      * oleh line-clamp). Bila teks eksplisit diberikan, selalu tampilkan.
      */
@@ -34,7 +47,8 @@ export default (config = {}) => ({
         const el = this.$refs.trigger;
         if (!el) return false;
         if (el.dataset.tooltipText) return true;
-        return el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight;
+        const targets = el.clientWidth > 0 ? [el] : [...el.querySelectorAll('span, p, div')];
+        return targets.some((t) => t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight);
     },
 
     show() {
@@ -54,7 +68,8 @@ export default (config = {}) => ({
     },
 
     mount() {
-        const { trigger, wrapper, content } = this.$refs;
+        const { wrapper, content } = this.$refs;
+        const trigger = this.anchorEl();
         if (!trigger || !wrapper || !content) return;
         const options = JSON.parse(content.dataset.options || '{}');
         this.cleanup.push(anchorTo({

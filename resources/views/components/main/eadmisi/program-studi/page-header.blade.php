@@ -21,7 +21,7 @@
         <x-ui.button variant="ghost" size="icon-sm" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300" aria-label="{{ __('programStudi.help') }}" title="{{ __('programStudi.help') }}">
             <x-svg.info-circle class="size-5" />
         </x-ui.button>
-        <x-ui.button size="sm" class="gap-1.5 rounded-lg px-4" @click="openCreate()">
+        <x-ui.button as="a" href="{{ route('program-studi.create') }}" size="sm" class="gap-1.5 rounded-lg px-4">
             <x-svg.plus class="size-4" />
             {{ __('programStudi.add') }}
         </x-ui.button>

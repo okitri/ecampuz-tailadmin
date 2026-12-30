@@ -85,7 +85,7 @@ class User extends Authenticatable
     {
         return match ($role) {
             self::ROLE_ADMINISTRATOR => ['*'],
-            self::ROLE_ADMIN_ADMISI => ['eadmisi', 'eportal'],
+            self::ROLE_ADMIN_ADMISI => ['eadmisi', 'eportal', 'epembayaran'],
             self::ROLE_ADMIN_SPMI => ['espmi'],
             self::ROLE_ADMIN, self::ROLE_CALON => ['eadmisi'],
             default => [],

@@ -2,16 +2,21 @@
 
 @section('content')
     {{-- State tabel (programStudiTable) dimiliki wrapper halaman agar page-header,
-         tabel, dan modal berbagi satu Alpine scope. --}}
+         tabel, dan modal berbagi satu Alpine scope.
+         Form tambah/ubah & detail memakai new page (Form Complexity-Based
+         Pattern): tombol Tambah/Ubah/Detail menaut ke route create/edit/show. --}}
     <div x-data="programStudiTable"
         data-endpoint="{{ route('program-studi.data') }}"
         data-store-url="{{ route('program-studi.store') }}"
+        data-edit-url="{{ route('program-studi.edit', '__ID__') }}"
+        data-show-url="{{ route('program-studi.show', '__ID__') }}"
         data-update-url="{{ route('program-studi.update', '__ID__') }}"
         data-destroy-url="{{ route('program-studi.destroy', '__ID__') }}"
         data-mass-destroy-url="{{ route('program-studi.massDestroy') }}"
         data-load-error="{{ __('programStudi.messages.loadError') }}"
         data-save-error="{{ __('programStudi.messages.saveError') }}"
         data-showing="{{ __('programStudi.showing') }}"
+        data-page-of="{{ __('tablePagination.pageOf') }}"
         data-selected-count="{{ __('programStudi.selectedCount') }}"
         data-mass-delete-desc="{{ __('programStudi.massDeleteDesc') }}"
         class="space-y-5">
@@ -19,8 +24,6 @@
 
         <x-main.eadmisi.program-studi.table />
 
-        <x-main.eadmisi.program-studi.form-modal />
-        <x-main.eadmisi.program-studi.detail-modal />
         <x-main.eadmisi.program-studi.delete-modal />
         <x-main.eadmisi.program-studi.mass-delete-modal />
 

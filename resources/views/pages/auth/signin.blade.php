@@ -2,6 +2,11 @@
 
 @section('content')
     <div class="relative flex min-h-screen flex-col bg-brand-25 dark:bg-gray-900">
+        {{-- Butuh Bantuan? (top-right) --}}
+        <div class="absolute end-5 top-5 z-10 sm:end-8 sm:top-8">
+            <x-common.help-button />
+        </div>
+
         {{-- Brand (top-left) --}}
         <div class="absolute start-5 top-5 z-10 flex items-center gap-3 sm:start-8 sm:top-8">
             <img src="/assets/images/logo/logo-ecampuz.png" alt="{{ __('login.brandName') }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
@@ -12,7 +17,7 @@
         </div>
 
         <main class="flex flex-1 items-center justify-center px-4 py-20">
-            <x-main.auth.login-card :captcha="$captcha ?? ['a' => 2, 'b' => 4]" />
+            <x-main.auth.login-card />
         </main>
 
         {{-- Theme toggler --}}

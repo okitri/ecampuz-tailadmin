@@ -11,14 +11,15 @@
 <div data-slot="tooltip" data-ui-root
     x-data="uiTooltip({{ \Illuminate\Support\Js::from(['side' => $side, 'align' => $align]) }})"
     {{ $attributes->merge(['class' => 'contents']) }}>
-    <div x-ref="trigger" tabindex="0"
+    {{-- span (bukan div) agar aman di dalam flex/inline context seperti label menu sidebar --}}
+    <span x-ref="trigger" tabindex="0" class="contents"
         @mouseenter="show()" @mouseleave="hide()"
         @focus="show()" @blur="hide()"
         @keydown="onTriggerKeydown($event)"
         @if ($text) data-tooltip-text="{{ $text }}" @endif
         x-bind:aria-describedby="open ? id : null">
         {{ $slot }}
-    </div>
+    </span>
 
     <template x-teleport="body">
         <div x-show="open" x-cloak style="display: none; position: fixed; left: 0; top: 0; min-width: max-content; max-width: 20rem; transform: translate(0, -200%);" x-ref="wrapper" data-popper-content-wrapper>

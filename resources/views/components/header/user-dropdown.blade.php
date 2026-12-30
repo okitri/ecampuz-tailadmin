@@ -28,7 +28,7 @@
             {{ __('userDropdown.editProfile') }}
         </x-ui.dropdown-menu.item>
 
-        <x-ui.dropdown-menu.item to="/profile">
+        <x-ui.dropdown-menu.item to="{{ route('settings') }}">
             <x-svg.gear class="size-6" />
             {{ __('userDropdown.accountSettings') }}
         </x-ui.dropdown-menu.item>
@@ -67,7 +67,7 @@
         @if (auth()->user() && count(auth()->user()->allRoles()) > 1)
             <x-ui.dropdown-menu.sub>
                 <x-ui.dropdown-menu.sub-trigger>
-                    <x-svg.user-switch class="size-6" />
+                    <x-svg.users class="size-6" />
                     <span>{{ __('userDropdown.switchRole') }}</span>
                     <x-ui.badge variant="light" color="gray" size="sm" class="ms-auto me-1 h-auto gap-1.5 border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium whitespace-nowrap text-gray-700 text-shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-300 dark:text-shadow-none">
                         {{ auth()->user()->roleLabel() }}
@@ -95,6 +95,12 @@
                 </x-ui.dropdown-menu.sub-content>
             </x-ui.dropdown-menu.sub>
         @endif
+
+        {{-- Bantuan: selalu tampil untuk semua role (WhatsApp). --}}
+        <x-ui.dropdown-menu.item to="https://wa.me/628112534835" target="_blank" rel="noopener noreferrer">
+            <x-svg.headset class="size-6" />
+            {{ __('apps.needHelp') }}
+        </x-ui.dropdown-menu.item>
 
         <x-ui.dropdown-menu.separator />
 
