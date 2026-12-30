@@ -8,7 +8,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
-    $this->adminAdmisi = User::where('email', 'admin.akademik@ecampuz.com')->firstOrFail();
+    $this->adminAdmisi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
     $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
     $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
     $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
@@ -81,7 +81,7 @@ test('login sebagai admin admisi diarahkan ke pemilih modul', function () {
     $answer = session('captcha_answer');
 
     $response = $this->post('/signin', [
-        'email' => 'admin.akademik@ecampuz.com',
+        'email' => 'admin.admisi@ecampuz.com',
         'password' => 'ecampuz^_^',
         'captcha' => $answer,
     ]);

@@ -66,7 +66,9 @@
                     class="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-theme-xs transition-all dark:border-gray-800 dark:bg-white/3 {{ $clickable ? 'hover:border-brand-200 hover:shadow-theme-sm dark:hover:border-brand-500/30' : 'cursor-not-allowed opacity-70' }}">
                     <img src="/assets/images/logo/logo-app.png" alt="{{ $module['name'] }}" width="44" height="44" class="size-11 shrink-0 rounded-xl object-cover" />
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate text-[15px] font-semibold text-gray-800 dark:text-white/90">{{ $module['name'] }}</span>
+                        <x-ui.tooltip :text="$module['name']" side="top" align="start">
+                            <span class="block truncate text-[15px] font-semibold text-gray-800 dark:text-white/90">{{ $module['name'] }}</span>
+                        </x-ui.tooltip>
                         <span class="mt-0.5 block text-sm leading-snug text-gray-500 dark:text-gray-400">{{ $module['tagline'] }}</span>
                     </span>
                     <x-svg.chevron-right class="size-5 shrink-0 text-gray-400 dark:text-gray-500 {{ $clickable ? 'transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5' : 'rtl:rotate-180' }}" />

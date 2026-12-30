@@ -8,7 +8,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
-    $this->multi = User::where('email', 'admin.akademik@ecampuz.com')->firstOrFail();
+    $this->multi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
     $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
     $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
 });
@@ -121,6 +121,26 @@ test('showcase mengikuti role aktif: admin-spmi hanya melihat eSPMI', function (
         ->assertOk()
         ->assertSee(__('apps.eadmisi.name'))
         ->assertSee(__('apps.espmi.name'));
+});
+
+test('showcase Admin Admisi menghitung 1 modul aktif (ePortal tidak terhitung)', function () {
+    expect($this->multi->moduleCountForShowcase())->toBe(1);
+
+    $this->actingAs($this->multi)
+        ->get('/apps')
+        ->assertOk()
+        ->assertSee(__('apps.subtitle', ['role' => __('header.userRoleAdminAdmisi'), 'count' => 1]));
+});
+
+test('favicon memakai logo brand navbar showcase dan tombol bantuan ke WhatsApp', function () {
+    $this->actingAs($this->administrator)
+        ->get('/apps')
+        ->assertOk()
+        ->assertSee('favicon.ico', false)
+        ->assertSee('apple-touch-icon', false)
+        ->assertSee('https://wa.me/6281370000475', false);
+
+    expect(file_exists(public_path('favicon.ico')))->toBeTrue();
 });
 
 test('store bahasa hanya menawarkan Inggris dan Indonesia', function () {

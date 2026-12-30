@@ -80,6 +80,18 @@ class User extends Authenticatable
         };
     }
 
+    /** Modul yang dilekatkan ke satu role tertentu (tanpa tergantung role aktif). */
+    public static function modulesForRole(string $role): array
+    {
+        return match ($role) {
+            self::ROLE_ADMINISTRATOR => ['*'],
+            self::ROLE_ADMIN_ADMISI => ['eadmisi', 'eportal'],
+            self::ROLE_ADMIN_SPMI => ['espmi'],
+            self::ROLE_ADMIN, self::ROLE_CALON => ['eadmisi'],
+            default => [],
+        };
+    }
+
     /**
      * Modul/aplikasi yang boleh dibuka role aktif ini. Administrator membuka
      * katalog penuh (lihat AppsController::catalog()) tetapi baru modul
@@ -87,13 +99,7 @@ class User extends Authenticatable
      */
     public function modules(): array
     {
-        return match ($this->activeRole()) {
-            self::ROLE_ADMINISTRATOR => ['*'],
-            self::ROLE_ADMIN_ADMISI => ['eadmisi', 'eportal'],
-            self::ROLE_ADMIN_SPMI => ['espmi'],
-            self::ROLE_ADMIN, self::ROLE_CALON => ['eadmisi'],
-            default => [],
-        };
+        return self::modulesForRole($this->activeRole());
     }
 
     public function hasModuleAccess(string $module): bool
@@ -103,17 +109,53 @@ class User extends Authenticatable
         return in_array('*', $modules, true) || in_array($module, $modules, true);
     }
 
+    /** Apakah role tertentu (yang dimiliki/diuji) boleh membuka modul ini. */
+    public function roleHasModuleAccess(string $role, string $module): bool
+    {
+        $modules = self::modulesForRole($role);
+
+        return in_array('*', $modules, true) || in_array($module, $modules, true);
+    }
+
+    /**
+     * Gabungan modul dari seluruh role yang dimiliki user.
+     * Dipakai app switcher agar user multi-role bisa berpindah modul
+     * walau role aktifnya saat ini hanya mengakses satu modul.
+     */
+    public function allModules(): array
+    {
+        if ($this->isAdministrator() || $this->hasRole(self::ROLE_ADMINISTRATOR)) {
+            return ['*'];
+        }
+
+        $modules = [];
+        foreach ($this->allRoles() as $role) {
+            $modules = array_merge($modules, self::modulesForRole($role));
+        }
+
+        return array_values(array_unique($modules));
+    }
+
     public function isAdministrator(): bool
     {
         return $this->activeRole() === self::ROLE_ADMINISTRATOR;
     }
 
-    /** Jumlah modul untuk pill "Modul aktif" di showcase (sesuai role aktif). */
+    /**
+     * Jumlah modul aktif untuk pill "Modul aktif" di showcase (sesuai role aktif).
+     * Dihitung dari katalog yang benar-benar bisa dibuka role ini
+     * (`implemented` + akses role) — bukan dari daftar modul historis,
+     * agar modul disabled seperti ePortal tidak ikut terhitung.
+     */
     public function moduleCountForShowcase(): int
     {
-        return $this->isAdministrator()
-            ? count(app(\App\Http\Controllers\AppsController::class)->catalog())
-            : count($this->modules());
+        if ($this->isAdministrator()) {
+            return count(app(\App\Http\Controllers\AppsController::class)->catalog());
+        }
+
+        return collect(app(\App\Http\Controllers\AppsController::class)->catalog())
+            ->filter(fn (array $module) => $module['implemented'] && $this->hasModuleAccess($module['key']))
+            ->count();
     }
 
     /** Admin modul eAdmisi pada role aktif (`admin`, `admin-admisi`, `administrator`). */

@@ -52,7 +52,6 @@ class MenuHelper
                 'title' => '',
                 'items' => [
                     ['icon' => 'dashboard', 'name' => 'sidebar.items.dashboard', 'path' => '/espmi/dashboard'],
-                    ['icon' => 'layout-grid', 'name' => 'sidebar.items.allApps', 'path' => '/apps'],
                 ],
             ],
             [

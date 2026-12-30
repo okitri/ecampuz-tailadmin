@@ -58,7 +58,7 @@
     @mouseleave="$store.sidebar.setHovered(false)">
     <!-- Logo Section: app switcher untuk role multi-modul, logo biasa untuk role tunggal -->
     <div class="flex items-center gap-3 px-1 pt-6 pb-5" :class="(!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen) ? 'justify-center px-0' : ''">
-        @if (auth()->user() && (auth()->user()->isAdministrator() || count(auth()->user()->modules()) > 1))
+        @if (auth()->user() && (auth()->user()->isAdministrator() || count(auth()->user()->allRoles()) > 1 || count(auth()->user()->modules()) > 1))
             <x-common.app-switcher />
         @else
             @php
@@ -69,11 +69,12 @@
             <a href="/" class="flex min-w-0 items-center gap-3">
                 <img src="/assets/images/logo/logo-app.png" alt="{{ $brandName }}" width="40" height="40" class="size-10 shrink-0 rounded-xl object-cover shadow-theme-xs" />
                 <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen" class="min-w-0">
-                    <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ $brandName }}</span>
-                    <span class="group relative block min-w-0">
+                    <x-ui.tooltip :text="$brandName" side="bottom" align="start">
+                        <span class="block truncate text-base leading-tight font-semibold text-gray-900 dark:text-white">{{ $brandName }}</span>
+                    </x-ui.tooltip>
+                    <x-ui.tooltip :text="$brandTagline" side="bottom" align="start">
                         <span class="block truncate text-xs leading-tight text-gray-500 dark:text-gray-400">{{ $brandTagline }}</span>
-                        <span class="pointer-events-none absolute start-0 top-full z-50 mt-1.5 hidden rounded-md bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-theme-sm group-hover:block dark:bg-white dark:text-gray-900">{{ $brandTagline }}</span>
-                    </span>
+                    </x-ui.tooltip>
                 </span>
             </a>
         @endif
@@ -130,7 +131,7 @@
                                             ]">
 
                                             <!-- Icon -->
-                                            <span :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
+                                            <span class="shrink-0 [&>svg]:size-5" :class="isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }}) ?
                                                     'menu-item-icon-active' : 'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
                                             </span>
@@ -138,8 +139,10 @@
                                             <!-- Text -->
                                             <span
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                                                class="menu-item-text flex items-center gap-2">
-                                                {{ __($item['name']) }}
+                                                class="menu-item-text flex min-w-0 flex-1 items-center gap-2 text-start">
+                                                <x-ui.tooltip :text="__($item['name'])" side="inline-end" align="start">
+                                                    <span class="min-w-0 truncate">{{ __($item['name']) }}</span>
+                                                </x-ui.tooltip>
                                                 @if (!empty($item['new']))
                                                     <span class="absolute ltr:right-10 rtl:left-10"
                                                         :class="isActive('{{ $item['path'] ?? '' }}') ?
@@ -202,6 +205,7 @@
 
                                             <!-- Icon -->
                                             <span
+                                                class="shrink-0 [&>svg]:size-5"
                                                 :class="isActive('{{ $item['path'] }}') ? 'menu-item-icon-active' :
                                                     'menu-item-icon-inactive'">
                                                 {!! MenuHelper::getIconSvg($item['icon']) !!}
@@ -210,8 +214,10 @@
                                             <!-- Text -->
                                             <span
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                                                class="menu-item-text flex items-center gap-2">
-                                                {{ __($item['name']) }}
+                                                class="menu-item-text flex min-w-0 flex-1 items-center gap-2 text-start">
+                                                <x-ui.tooltip :text="__($item['name'])" side="inline-end" align="start">
+                                                    <span class="min-w-0 truncate">{{ __($item['name']) }}</span>
+                                                </x-ui.tooltip>
                                                 @if (!empty($item['new']))
                                                     <span
                                                         class="ltr:ml-2 rtl:mr-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-brand-500 text-white">

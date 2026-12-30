@@ -161,10 +161,10 @@
 
         <div class="flex items-center gap-2 sm:gap-3">
             @if (auth()->user()?->isAdministrator())
-                <span class="hidden items-center gap-2 rounded-full border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-800 sm:inline-flex dark:border-gray-700 dark:text-white/90">
+                <a href="https://wa.me/6281370000475" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-2 rounded-full border border-gray-300 px-3.5 py-2 text-sm font-medium text-gray-800 transition-colors hover:border-gray-400 hover:bg-gray-50 sm:inline-flex dark:border-gray-700 dark:text-white/90 dark:hover:border-gray-600 dark:hover:bg-white/5">
                     <x-svg.headset class="size-4" />
                     {{ __('apps.needHelp') }}
-                </span>
+                </a>
             @endif
 
             @if (! empty($activePeriodeLabel))

@@ -54,7 +54,9 @@
                                         <img width="40" height="40" src="{{ $campaign['campaign']['image'] }}" alt="brand" />
                                     </div>
                                     <div class="truncate">
-                                        <p class="mb-0.5 truncate text-sm font-medium text-gray-700 dark:text-gray-400">{{ $campaign['campaign']['name'] }}</p>
+                                        <x-ui.tooltip :text="$campaign['campaign']['name']" side="top" align="start">
+                                            <p class="mb-0.5 truncate text-sm font-medium text-gray-700 dark:text-gray-400">{{ $campaign['campaign']['name'] }}</p>
+                                        </x-ui.tooltip>
                                         <span class="text-xs text-gray-500 dark:text-gray-400">{{ $campaign['campaign']['type'] }}</span>
                                     </div>
                                 </div>

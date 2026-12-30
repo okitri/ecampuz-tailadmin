@@ -85,7 +85,9 @@
                                 x-on:click.capture="$el.closest('form').requestSubmit()">
                                 <span class="flex items-center gap-2">
                                     <span class="size-1.5 shrink-0 rounded-full transition-opacity {{ $isActiveRole ? 'bg-brand-500' : 'opacity-0' }}"></span>
-                                    <span class="truncate">{{ auth()->user()->roleLabelFor($role) }}</span>
+                                    <x-ui.tooltip :text="auth()->user()->roleLabelFor($role)" side="inline-end" align="start">
+                                <span class="truncate">{{ auth()->user()->roleLabelFor($role) }}</span>
+                            </x-ui.tooltip>
                                 </span>
                             </x-ui.dropdown-menu.item>
                         </form>

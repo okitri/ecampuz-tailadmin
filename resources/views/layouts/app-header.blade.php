@@ -31,10 +31,14 @@
                 <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.tenantName') }}</span>
             </div>
 
-            <!-- Logo (mobile only) -->
+            <!-- Logo (mobile only): brand mengikuti modul yang sedang dibuka -->
+            @php
+                $headerIsEspmi = request()->is('espmi*');
+                $headerBrandName = $headerIsEspmi ? __('apps.espmi.name') : __('login.appName');
+            @endphp
             <a href="/" class="flex items-center gap-2.5 xl:hidden">
-                <img src="/assets/images/logo/logo-app.png" alt="{{ __('login.appName') }}" width="36" height="36" class="size-9 shrink-0 rounded-lg object-cover" />
-                <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ __('login.appName') }}</span>
+                <img src="/assets/images/logo/logo-app.png" alt="{{ $headerBrandName }}" width="36" height="36" class="size-9 shrink-0 rounded-lg object-cover" />
+                <span class="text-sm font-semibold text-gray-800 dark:text-white/90">{{ $headerBrandName }}</span>
             </a>
 
             <!-- Application menu toggle (mobile only) -->

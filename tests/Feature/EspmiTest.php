@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
     $this->administrator = User::where('email', 'admin.admin@ecampuz.com')->firstOrFail();
-    $this->adminAdmisi = User::where('email', 'admin.akademik@ecampuz.com')->firstOrFail();
+    $this->adminAdmisi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
     $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
     $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
 });
@@ -54,6 +54,45 @@ test('sidebar eSPMI memakai menu SPMI dan app switcher menautkan eSPMI aktif', f
         ->assertSee(__('apps.espmi.name'))
         ->assertSee('/espmi/dashboard', false)
         ->assertSee('/eadmisi/dashboard', false);
+});
+
+test('sidebar eSPMI tidak menampilkan menu Semua Aplikasi', function () {
+    $this->actingAs($this->administrator)
+        ->get('/espmi/dashboard')
+        ->assertOk()
+        ->assertDontSee(__('sidebar.items.allApps'));
+});
+
+test('app switcher eSPMI hanya menampilkan modul role aktif, bukan gabungan semua role', function () {
+    $multi = User::where('email', 'admin.admisi@ecampuz.com')->firstOrFail();
+
+    // Role aktif Admin SPMI: switcher hanya eSPMI, eAdmisi tidak muncul.
+    $this->actingAs($multi);
+    $this->post('/switch-role', ['role' => User::ROLE_ADMIN_SPMI])->assertRedirect(route('apps.index'));
+
+    $this->get('/espmi/dashboard')
+        ->assertOk()
+        ->assertSee(__('apps.espmi.name'))
+        ->assertSee('/espmi/dashboard', false)
+        ->assertDontSee(__('apps.eadmisi.name'))
+        ->assertDontSee('/eadmisi/dashboard', false);
+
+    // Role aktif Admin Admisi: switcher hanya eAdmisi, eSPMI tidak muncul.
+    $this->post('/switch-role', ['role' => User::ROLE_ADMIN_ADMISI])->assertRedirect(route('apps.index'));
+
+    $this->get('/eadmisi/dashboard')
+        ->assertOk()
+        ->assertSee(__('apps.eadmisi.name'))
+        ->assertDontSee(__('apps.espmi.name'));
+});
+
+test('label menu sidebar eSPMI rata kiri dengan struktur teks truncate', function () {
+    $this->actingAs($this->administrator)
+        ->get('/espmi/dashboard')
+        ->assertOk()
+        ->assertSee('menu-item-text flex min-w-0 flex-1 items-center gap-2 text-start', false)
+        ->assertSee('min-w-0 truncate', false)
+        ->assertSee('[&>svg]:size-5', false);
 });
 
 test('showcase administrator kini menautkan eSPMI sebagai modul aktif', function () {
