@@ -86,6 +86,31 @@ test('app switcher eSPMI hanya menampilkan modul role aktif, bukan gabungan semu
         ->assertDontSee(__('apps.espmi.name'));
 });
 
+test('app switcher administrator menampilkan katalog penuh termasuk modul disabled dan logo mCampuz', function () {
+    $this->actingAs($this->administrator)
+        ->get('/espmi/dashboard')
+        ->assertOk()
+        ->assertSee(__('apps.eregistrasi.name'))
+        ->assertSee(__('apps.mcampuz.name'))
+        ->assertSee('logo-mcampuz.png', false)
+        ->assertSee(__('apps.notAvailable'))
+        ->assertSee('/espmi/dashboard', false)
+        ->assertSee('/eadmisi/dashboard', false);
+});
+
+test('showcase memakai logo khusus mCampuz dari katalog', function () {
+    $catalog = app(\App\Http\Controllers\AppsController::class)->catalog();
+    $mcampuz = collect($catalog)->firstWhere('key', 'mcampuz');
+
+    expect($mcampuz['logo'])->toBe('/assets/images/logo/logo-mcampuz.png')
+        ->and(file_exists(public_path('assets/images/logo/logo-mcampuz.png')))->toBeTrue();
+
+    $this->actingAs($this->administrator)
+        ->get('/apps')
+        ->assertOk()
+        ->assertSee('logo-mcampuz.png', false);
+});
+
 test('label menu sidebar eSPMI rata kiri dengan struktur teks truncate', function () {
     $this->actingAs($this->administrator)
         ->get('/espmi/dashboard')

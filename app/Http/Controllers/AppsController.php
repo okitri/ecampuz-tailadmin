@@ -15,15 +15,17 @@ class AppsController extends Controller
     /**
      * Katalog modul paket (19 modul seperti desain NOVA Plus).
      * 'implemented' = modul sudah ada di project dan kartunya bisa diklik.
+     * 'logo' = ikon app modul (default logo-app.png; mCampuz punya logo sendiri).
      */
     public function catalog(): array
     {
-        $module = fn (string $key, string $nameKey, string $taglineKey, ?string $path = null) => [
+        $module = fn (string $key, string $nameKey, string $taglineKey, ?string $path = null, ?string $logo = null) => [
             'key' => $key,
             'name' => __($nameKey),
             'tagline' => __($taglineKey),
             'path' => $path,
             'implemented' => $path !== null,
+            'logo' => $logo ?? '/assets/images/logo/logo-app.png',
         ];
 
         return [
@@ -47,7 +49,7 @@ class AppsController extends Controller
             $module('online-test', 'apps.onlineTest.name', 'apps.onlineTest.tagline'),
             $module('online-test-portal', 'apps.onlineTestPortal.name', 'apps.onlineTestPortal.tagline'),
             $module('espmi', 'apps.espmi.name', 'apps.espmi.tagline', '/espmi/dashboard'),
-            $module('mcampuz', 'apps.mcampuz.name', 'apps.mcampuz.tagline'),
+            $module('mcampuz', 'apps.mcampuz.name', 'apps.mcampuz.tagline', null, '/assets/images/logo/logo-mcampuz.png'),
         ];
     }
 

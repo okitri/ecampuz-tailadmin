@@ -64,7 +64,7 @@
                     x-show="matches({ name: @js($module['name']), tagline: @js($module['tagline']) })"
                     @if ($clickable) aria-label="{{ $module['name'] }}" @else aria-disabled="true" title="{{ __('apps.notAvailable') }}" @endif
                     class="group flex items-center gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-theme-xs transition-all dark:border-gray-800 dark:bg-white/3 {{ $clickable ? 'hover:border-brand-200 hover:shadow-theme-sm dark:hover:border-brand-500/30' : 'cursor-not-allowed opacity-70' }}">
-                    <img src="/assets/images/logo/logo-app.png" alt="{{ $module['name'] }}" width="44" height="44" class="size-11 shrink-0 rounded-xl object-cover" />
+                    <img src="{{ $module['logo'] }}" alt="{{ $module['name'] }}" width="44" height="44" class="size-11 shrink-0 rounded-xl object-cover" />
                     <span class="min-w-0 flex-1">
                         <x-ui.tooltip :text="$module['name']" side="top" align="start">
                             <span class="block truncate text-[15px] font-semibold text-gray-800 dark:text-white/90">{{ $module['name'] }}</span>
