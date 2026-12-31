@@ -10,7 +10,7 @@ beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
     $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
     $this->adminAdmisi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
-    $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
+    $this->admin = User::factory()->create(['email' => 'test-admin@test.local', 'role' => User::ROLE_ADMIN]);
 });
 
 test('ikon bantuan di kiri tombol aksi membuka tour halaman pada list data', function () {

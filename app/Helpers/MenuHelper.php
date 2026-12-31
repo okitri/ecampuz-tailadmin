@@ -4,19 +4,17 @@ namespace App\Helpers;
 
 class MenuHelper
 {
-    public static function getMenuGroups(?string $role = null)
+    public static function getMenuGroups(?string $role = null, ?string $module = null)
     {
         $user = auth()->user();
         $active = $user?->activeRole();
 
         return match (true) {
             $role === 'calon-mahasiswa' || $active === 'calon-mahasiswa' => self::calonGroups(),
-            // Menu mengikuti modul yang sedang dibuka; di halaman netral
-            // (mis. /settings, /profile) mengikuti modul dari role aktif —
-            // bukan selalu menu eAdmisi (yang akan 403 untuk Admin SPMI).
-            request()->is('eportal*') => self::eportalGroups(),
-            request()->is('espmi*') => self::espmiGroups(),
-            request()->is('epembayaran*') => self::epembayaranGroups(),
+            $module === 'eportal' || request()->is('eportal*') => self::eportalGroups(),
+            $module === 'espmi' || request()->is('espmi*') => self::espmiGroups(),
+            $module === 'epembayaran' || request()->is('epembayaran*') => self::epembayaranGroups(),
+            $module === 'eadmisi' && $user?->isEadmisiAdmin() => self::adminGroups(),
             $active === 'admin-spmi' => self::espmiGroups(),
             $user?->hasModuleAccess('espmi') && !$user->isEadmisiAdmin() => self::espmiGroups(),
             default => self::adminGroups(),

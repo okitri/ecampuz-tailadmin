@@ -7,9 +7,9 @@
             <span class="absolute -end-0.5 -bottom-0.5 size-2.5 rounded-full border-2 border-white bg-success-500 dark:border-gray-800"></span>
         </span>
 
-        <span class="me-1 hidden text-start sm:block">
-            <span class="block text-sm leading-tight font-semibold text-gray-800 dark:text-white/90">{{ auth()->user()?->name }}</span>
-            <span class="block text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()?->roleLabel() }}</span>
+        <span class="me-1 hidden shrink-0 whitespace-nowrap text-start sm:block">
+            <span class="block whitespace-nowrap text-sm leading-tight font-semibold text-gray-800 dark:text-white/90">{{ auth()->user()?->name }}</span>
+            <span class="block whitespace-nowrap text-xs leading-tight text-brand-500 dark:text-brand-400">{{ auth()->user()?->roleLabel() }}</span>
         </span>
 
         <x-svg.chevron-down class="size-5 text-gray-500 duration-200 dark:text-gray-400" x-bind:class="open ? 'rotate-180' : 'rotate-0'" />

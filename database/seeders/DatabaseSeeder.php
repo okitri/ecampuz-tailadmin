@@ -14,17 +14,6 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Login berbasis role — daftar kredensial demo tercatat di README.md.
-        User::updateOrCreate(
-            ['email' => 'eadmisi@admin.com'],
-            [
-                'name' => 'Admin eAdmisi',
-                'password' => 'ecampuz^_^',
-                'app' => 'eadmisi',
-                'role' => User::ROLE_ADMIN,
-                'email_verified_at' => now(),
-            ]
-        );
-
         // Admin Admisi: multi-role (Admin Admisi + Admin SPMI) via menu Ubah Peran.
         User::updateOrCreate(
             ['email' => 'muhargawibowo@gmail.com'],
@@ -46,17 +35,6 @@ class DatabaseSeeder extends Seeder
                 'password' => 'ecampuz^_^',
                 'app' => 'eadmisi',
                 'role' => User::ROLE_ADMINISTRATOR,
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'eadmisi@user.com'],
-            [
-                'name' => 'Saktiawan Sinaga',
-                'password' => 'ecampuz^_^',
-                'app' => 'eadmisi',
-                'role' => 'calon-mahasiswa',
                 'email_verified_at' => now(),
             ]
         );

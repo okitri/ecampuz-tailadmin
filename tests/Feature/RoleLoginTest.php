@@ -13,8 +13,8 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
     $this->adminAdmisi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
-    $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
-    $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
+    $this->admin = User::factory()->create(['email' => 'test-admin@test.local', 'role' => User::ROLE_ADMIN]);
+    $this->calon = User::factory()->create(['email' => 'test-calon@test.local', 'role' => User::ROLE_CALON]);
     $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
 });
 
@@ -68,7 +68,7 @@ test('app switcher tampil di sidebar hanya untuk role multi-modul', function () 
         ->assertDontSee(__('apps.activeModulesTitle'));
 });
 
-test('dashboard ePortal tertutup untuk admin lama dan calon', function () {
+test('dashboard ePortal tertutup untuk admin dan calon', function () {
     $this->actingAs($this->admin)->get('/eportal/dashboard')->assertForbidden();
     $this->actingAs($this->calon)->get('/eportal/dashboard')->assertForbidden();
 });
@@ -104,7 +104,7 @@ test('login magic link sebagai admin admisi diarahkan ke pemilih modul', functio
     expect(MagicLoginToken::find($token->id)->used_at)->not->toBeNull();
 });
 
-test('login magic link sebagai admin lama tetap langsung ke dashboard eAdmisi', function () {
+test('login magic link sebagai admin tetap langsung ke dashboard eAdmisi', function () {
     $url = magicLinkUrlFor($this->admin);
 
     $this->get($url)->assertRedirect('/eadmisi/dashboard');

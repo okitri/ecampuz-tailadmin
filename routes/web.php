@@ -16,6 +16,7 @@ use App\Http\Controllers\ProgramStudiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 // dashboard pages
 Route::get('/', function () {
@@ -240,3 +241,89 @@ Route::get('/videos', function () {
 
 // legacy URLs
 Route::redirect('/badges', '/badge');
+
+Route::get('/api/search', function () {
+    $query = trim((string) request()->query('q', ''));
+    $user = auth()->user();
+    $results = [];
+
+    if (! $user || $query === '') {
+        return response()->json(['results' => $results]);
+    }
+
+    $needle = Str::lower($query);
+
+    // Search menu & submenu sesuai role/modul aktif.
+    $module = request()->query('module');
+    $menuGroups = \App\Helpers\MenuHelper::getMenuGroups($user->activeRole(), is_string($module) ? $module : null);
+    foreach ($menuGroups as $group) {
+        foreach (($group['items'] ?? []) as $item) {
+            $label = __($item['name'] ?? '');
+            if ($label !== '' && Str::contains(Str::lower($label), $needle)) {
+                $results[] = [
+                    'id' => uniqid('menu-'),
+                    'type' => 'menu',
+                    'type_label' => __('search.type.menu'),
+                    'label' => $label,
+                    'path' => $item['path'] ?? '#',
+                ];
+            }
+            foreach (($item['subItems'] ?? []) as $sub) {
+                $subLabel = __($sub['name'] ?? '');
+                if ($subLabel !== '' && Str::contains(Str::lower($subLabel), $needle)) {
+                    $results[] = [
+                        'id' => uniqid('sub-'),
+                        'type' => 'submenu',
+                        'type_label' => __('search.type.submenu'),
+                        'label' => $subLabel,
+                        'path' => $sub['path'] ?? '#',
+                    ];
+                }
+            }
+        }
+    }
+
+    // Search data — cari nama/kode relevan, tampilkan sebagai hasil "Data".
+    $dataSearches = [
+        ['model' => \App\Models\Mahasiswa::class, 'columns' => ['nama', 'nim', 'no_pendaftaran'], 'label' => 'Mahasiswa', 'route' => 'epembayaran.mahasiswa.index'],
+        ['model' => \App\Models\ProgramStudi::class, 'columns' => ['nama', 'kode'], 'label' => 'Program Studi', 'route' => 'program-studi.index'],
+        ['model' => \App\Models\Fakultas::class, 'columns' => ['nama', 'kode'], 'label' => 'Fakultas', 'route' => 'epembayaran.fakultas.index'],
+        ['model' => \App\Models\Jenjang::class, 'columns' => ['nama', 'kode'], 'label' => 'Jenjang', 'route' => 'epembayaran.jenjang.index'],
+        ['model' => \App\Models\EpembayaranProgramStudi::class, 'columns' => ['nama', 'kode', 'fakultas'], 'label' => 'Program Studi (ePembayaran)', 'route' => 'epembayaran.programStudi.index'],
+        ['model' => \App\Models\Periode::class, 'columns' => ['tahun_akademik', 'semester'], 'label' => 'Periode', 'route' => 'periode.index'],
+        ['model' => \App\Models\TarifPerAngkatan::class, 'columns' => ['angkatan', 'program_studi', 'jenis_pembayaran'], 'label' => 'Tarif Per Angkatan', 'route' => 'epembayaran.tarifPerAngkatan.index'],
+    ];
+
+    foreach ($dataSearches as $ds) {
+        try {
+            $model = $ds['model'];
+            $matches = $model::query()
+                ->where(function ($q) use ($ds, $needle) {
+                    foreach ($ds['columns'] as $col) {
+                        $q->orWhere($col, 'like', '%' . $needle . '%');
+                    }
+                })
+                ->limit(3)
+                ->get();
+
+            foreach ($matches as $row) {
+                $display = collect($ds['columns'])
+                    ->map(fn ($c) => $row->{$c})
+                    ->filter()
+                    ->first();
+
+                $results[] = [
+                    'id' => uniqid('data-'),
+                    'type' => 'data',
+                    'type_label' => __('search.type.data'),
+                    'label' => ($display ?: $ds['label']) . ' — ' . $ds['label'],
+                    'path' => route($ds['route']),
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Tabel/model belum tersedia — abaikan.
+        }
+    }
+
+    return response()->json(['results' => array_slice($results, 0, 15)]);
+})->middleware('auth');

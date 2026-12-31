@@ -10,7 +10,7 @@ beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
     $this->multi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
     $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
-    $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
+    $this->calon = User::factory()->create(['email' => 'test-calon@test.local', 'role' => User::ROLE_CALON]);
 });
 
 test('store preferensi mengikat default aksi semua ikon dan pagination', function () {

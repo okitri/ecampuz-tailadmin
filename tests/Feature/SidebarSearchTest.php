@@ -12,20 +12,48 @@ beforeEach(function () {
     $this->multi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
 });
 
-test('pencarian sidebar terikat ke state dan memfilter menu serta submenu', function () {
+test('pencarian global ada di navbar dan sidebar tidak lagi berisi input pencarian', function () {
     $html = $this->actingAs($this->administrator)
         ->get('/espmi/dashboard')
         ->assertOk()
         ->assertSee('x-model="searchQuery"', false)
-        ->assertSee('matchesSub(', false)
-        ->assertSee('matchesGroup(', false)
-        ->assertSee('isSearchOpen(', false)
-        ->assertSee(__('sidebar.searchEmpty'))
+        ->assertSee('loadSearchResults', false)
+        ->assertSee('/api/search', false)
+        ->assertSee(__('header.searchPlaceholder'))
         ->getContent();
 
-    // Label menu & submenu hadir sebagai data pencarian (label terjemahan).
-    expect($html)->toContain('Pengendalian')
+    // Input pencarian sidebar sudah dipindah ke navbar (hanya satu input global).
+    expect(substr_count($html, 'x-model="searchQuery"'))->toBe(1)
+        ->and($html)->toContain('Pengendalian')
         ->and($html)->toContain('Penetapan');
+});
+
+test('api pencarian mengembalikan hasil berkategori menu, submenu, dan data', function () {
+    // Menu: "Dashboard"
+    $this->actingAs($this->multi)
+        ->getJson('/api/search?q=dashboard')
+        ->assertOk()
+        ->assertJsonStructure(['results'])
+        ->assertJsonFragment(['type' => 'menu', 'type_label' => __('search.type.menu')]);
+
+    // Submenu ePembayaran: "Mahasiswa" (di bawah Akademik)
+    $this->actingAs($this->multi)
+        ->getJson('/api/search?q=mahasiswa&module=epembayaran')
+        ->assertOk()
+        ->assertJsonFragment(['type' => 'submenu', 'type_label' => __('search.type.submenu')]);
+
+    // Data: fakultas hasil seeder
+    $this->actingAs($this->multi)
+        ->getJson('/api/search?q=agama')
+        ->assertOk()
+        ->assertJsonFragment(['type' => 'data', 'type_label' => __('search.type.data')]);
+});
+
+test('api pencarian kosong mengembalikan daftar kosong', function () {
+    $this->actingAs($this->multi)
+        ->getJson('/api/search?q=')
+        ->assertOk()
+        ->assertJson(['results' => []]);
 });
 
 test('tidak ada menu Semua Aplikasi di sidebar modul mana pun', function () {

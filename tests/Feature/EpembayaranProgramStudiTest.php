@@ -11,8 +11,8 @@ beforeEach(function () {
     $this->seed(DatabaseSeeder::class);
     $this->administrator = User::where('email', 'oxxivinci.art@gmail.com')->firstOrFail();
     $this->multi = User::where('email', 'muhargawibowo@gmail.com')->firstOrFail();
-    $this->admin = User::where('email', 'eadmisi@admin.com')->firstOrFail();
-    $this->calon = User::where('email', 'eadmisi@user.com')->firstOrFail();
+    $this->admin = User::factory()->create(['email' => 'test-admin@test.local', 'role' => User::ROLE_ADMIN]);
+    $this->calon = User::factory()->create(['email' => 'test-calon@test.local', 'role' => User::ROLE_CALON]);
 });
 
 test('guest diarahkan ke signin dan role tanpa akses epembayaran ditolak', function () {
