@@ -64,7 +64,7 @@
                     <x-ui.input-group.addon class="ps-3.5 pe-0">
                         <x-svg.search class="size-5 text-gray-700 dark:text-gray-300" />
                     </x-ui.input-group.addon>
-                    <x-ui.input-group.input type="text" placeholder="Search..." x-model="searchQuery" class="text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500" />
+                    <x-ui.input-group.input type="text" placeholder="Cari data..." x-model="searchQuery" class="text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500" />
                 </x-ui.input-group>
             </div>
 

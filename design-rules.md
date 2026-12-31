@@ -128,8 +128,38 @@ properties) ada di `AGENTS.md`. Berikut pola komponen standar aplikasi ini:
 
 - Kiri: ikon grid + judul halaman (`text-xl font-semibold`), di bawahnya
   subtitle/breadcrumb kecil `text-gray-400`.
-- Kanan: tombol bantuan (ghost, ikon lingkaran `?`) dan tombol outline
-  "Kostumasi Dashboard" dengan ikon sliders.
+- Kanan: **ikon bantuan** (ghost, ikon lingkaran `?`/info) di **samping kiri
+  tombol aksi** — wajib membuka tur halaman (lihat *Help Tutorial Halaman*),
+  lalu tombol outline "Kostumasi Dashboard" dengan ikon sliders.
+
+### Help Tutorial Halaman (Tour Terpandu)
+
+- **Ikon bantuan di samping kiri tombol aksi page header adalah tombol
+  trigger tutorial/guided tour** untuk mengarahkan user memakai halaman atau
+  menu terkait — bukan tombol dekoratif. Selalu render lewat
+  `<x-common.help-tour />` (tombol ghost `icon-sm`, ikon `info-circle`,
+  `aria-label`/`title` "Bantuan"); letaknya tepat di kiri tombol aksi utama
+  (Tambah / Kostumasi Dashboard).
+- Engine tour ada di `resources/js/ui/tour.js` (diinisialisasi `initTour()` di
+  `resources/js/app.js`) — ringan, **tanpa dependency eksternal**, setara
+  driver.js. Jangan menambah library tour baru.
+- Langkah tutorial ditandai pada elemen yang disorot dengan atribut:
+  `data-tour-step`, `data-tour-title="..."`, `data-tour-desc="..."`, opsional
+  `data-tour-placement="top|bottom|left|right"`. Urutan mengikuti urutan DOM;
+  elemen tersembunyi (`x-show`) dilewati otomatis. Semua teks langkah lewat
+  `lang/en.json` grup `tour.*`.
+- Perilaku baku: menyorot target (overlay gelap + ring `brand`), popover berisi
+  label langkah ("Langkah X dari Y"), judul, deskripsi, tombol
+  Sebelumnya/Lanjut — tombol terakhir berlabel "Selesai" — dan tombol tutup X;
+  keyboard `Esc` menutup, panah kiri/kanan berpindah langkah; klik overlay
+  menutup; target di-scroll ke tengah; posisi mengikuti target saat
+  scroll/resize.
+- Minimal langkah tiap halaman: tujuan halaman (header) → tombol aksi utama
+  (Tambah / Kostumasi Dashboard) → area kerja utama (toolbar/filter/daftar
+  data atau grid kartu). Halaman/menu baru yang memiliki tombol aksi di page
+  header wajib menambahkan `<x-common.help-tour />` beserta langkah tour-nya.
+- Acuan: halaman Periode & Program Studi (list) dan dashboard
+  eAdmisi/eSPMI/ePembayaran/calon.
 
 ### Stat Card
 
@@ -241,6 +271,26 @@ dashboard/project:
 
 <!-- Diisi menyusul: gaya bahasa label/tombol/pesan error, string UI di lang/en.json. -->
 
+### Placeholder Input, Textarea, dan Pencarian
+
+- **Input & textarea (form aplikasi):** placeholder selalu
+  `"Masukkan [nama_label]"` — cukup itu, tanpa contoh nilai atau instruksi
+  tambahan (detail format/hint ditaruh di teks hint di bawah field). Contoh:
+  field berlabel "Alamat" → `placeholder="Masukkan Alamat"`; "Kode Program
+  Studi" → `"Masukkan Kode Program Studi"`. Field opsional tetap memakai
+  `"Masukkan [nama_label]"`; status opsional dijelaskan di label/hint, bukan
+  di placeholder.
+- **Select / combobox:** placeholder pilihan memakai `"Pilih [nama_label]"`
+  (mis. "Pilih Jenjang Akademik") — bukan "Masukkan ...".
+- **Pencarian datatable / halaman list data:** placeholder search **cukup
+  `"Cari data..."`** (dengan tiga titik). Jangan menuliskan daftar kolom yang
+  bisa dicari atau variasi lain. Search sidebar ("Cari...") dan showcase modul
+  ("Cari modul...") bukan datatable sehingga tidak terkena aturan ini.
+- **Pengecualian:** halaman demo template (Form Elements, Calendar, Signup)
+  boleh mempertahankan placeholder contoh/format demo; semua halaman aplikasi
+  mengikuti aturan di atas. Semua teks placeholder lewat `lang/en.json` (key
+  `*.Placeholder` / `*.searchPlaceholder`), bukan hardcode di Blade.
+
 ### Form Complexity-Based Pattern (tambah & ubah data)
 
 **Aturan utama:** pilih medium form *sebelum* menulis Blade, berdasarkan
@@ -345,7 +395,9 @@ sendiri per modul — ganti label, kolom, field modal, dan endpoint saja.
 1. `@extends('layouts.app')`, konten dibungkus satu `<div x-data="<modul>Table">`
    (plus atribut `data-*` berisi URL route dan string i18n) dengan `space-y-5`
    agar page header, kartu tabel, modal, dan toast berbagi satu scope Alpine.
-2. **Page header**: judul + breadcrumb/subtitle + tombol utama "Tambah" di kanan.
+2. **Page header**: judul + breadcrumb/subtitle + tombol utama "Tambah" di
+   kanan; di kiri tombol Tambah ada ikon bantuan `<x-common.help-tour />` yang
+   membuka tutorial halaman (lihat *Help Tutorial Halaman*).
 3. **Kartu tabel** (`rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs
    sm:p-5 dark:border-gray-800 dark:bg-white/3`): toolbar → baris info jumlah
    data → area tabel scroll → sentinel.
@@ -467,3 +519,5 @@ login per project — yang diganti per project hanya branding-nya.
 | 2026-12-18   | **Standar Halaman List Data (Tabel Infinite Scroll)** ditetapkan dari halaman Periode: toolbar + info jumlah data di atas tabel, area scroll sendiri dengan header sticky, infinite scroll 10 data/batch tanpa tombol manual, aksi baris & mass action, modal detail label–data, serta toast feedback. Wajib dipakai untuk semua halaman list data menu/modul baru |
 | 2026-12-30   | **Form Complexity-Based Pattern** ditetapkan: form sederhana (≤ 6 field, 1 bagian) memakai modal (acuan Periode), form kompleks (> 6 field / ≥ 2 section / dinamis) memakai new page `/create` & `/edit` (acuan Program Studi, dipindah dari modal ke halaman). Aturan & standar kedua medium ada di §4 |
 | 2026-12-30   | **Grid field form maksimal 3 kolom per baris** (`sm:grid-cols-2 lg:grid-cols-3`) ditetapkan sebagai standar semua form tambah/ubah (acuan Program Studi `/create`); section Status & Pengaturan diturunkan dari `xl:grid-cols-4` ke pola 3 kolom yang sama. Grid dashboard/showcase tidak berubah |
+| 2026-12-31   | **Help Tutorial Halaman** ditetapkan: ikon bantuan di kiri tombol aksi page header (komponen `<x-common.help-tour />`) wajib membuka tour terpandu halaman/menu terkait via engine in-project `resources/js/ui/tour.js` (tanpa dependency eksternal); langkah ditandai `data-tour-step` + `data-tour-title` + `data-tour-desc`. Diterapkan di list Periode & Program Studi serta dashboard eAdmisi/eSPMI/ePembayaran/calon |
+| 2026-12-31   | **Standar placeholder** ditetapkan (§7): input/textarea `"Masukkan [nama_label]"`, select/combobox `"Pilih [nama_label]"`, dan pencarian datatable cukup `"Cari data..."`. Placeholder Program Studi, Periode (semester), profil, dan pencarian tabel diselaraskan |

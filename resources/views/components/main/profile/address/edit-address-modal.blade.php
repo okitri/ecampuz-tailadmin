@@ -45,25 +45,25 @@
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('country'))">
                 <x-ui.field.label>Country</x-ui.field.label>
-                <x-ui.input type="text" x-model="form.country" placeholder="Country" x-bind:aria-invalid="errorOf('country') ? 'true' : null" @blur="touch('country')" />
+                <x-ui.input type="text" x-model="form.country" placeholder="Masukkan Country" x-bind:aria-invalid="errorOf('country') ? 'true' : null" @blur="touch('country')" />
                 <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('country')" style="display: none;" x-text="errorOf('country')"></p>
             </x-ui.field>
 
             <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('cityState'))">
                 <x-ui.field.label>City/State</x-ui.field.label>
-                <x-ui.input type="text" x-model="form.cityState" placeholder="City/State" x-bind:aria-invalid="errorOf('cityState') ? 'true' : null" @blur="touch('cityState')" />
+                <x-ui.input type="text" x-model="form.cityState" placeholder="Masukkan City/State" x-bind:aria-invalid="errorOf('cityState') ? 'true' : null" @blur="touch('cityState')" />
                 <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('cityState')" style="display: none;" x-text="errorOf('cityState')"></p>
             </x-ui.field>
 
             <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('postalCode'))">
                 <x-ui.field.label>Postal Code</x-ui.field.label>
-                <x-ui.input type="text" x-model="form.postalCode" placeholder="Postal Code" x-bind:aria-invalid="errorOf('postalCode') ? 'true' : null" @blur="touch('postalCode')" />
+                <x-ui.input type="text" x-model="form.postalCode" placeholder="Masukkan Postal Code" x-bind:aria-invalid="errorOf('postalCode') ? 'true' : null" @blur="touch('postalCode')" />
                 <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('postalCode')" style="display: none;" x-text="errorOf('postalCode')"></p>
             </x-ui.field>
 
             <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('taxId'))">
                 <x-ui.field.label>TAX ID</x-ui.field.label>
-                <x-ui.input type="text" x-model="form.taxId" placeholder="TAX ID" x-bind:aria-invalid="errorOf('taxId') ? 'true' : null" @blur="touch('taxId')" />
+                <x-ui.input type="text" x-model="form.taxId" placeholder="Masukkan TAX ID" x-bind:aria-invalid="errorOf('taxId') ? 'true' : null" @blur="touch('taxId')" />
                 <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('taxId')" style="display: none;" x-text="errorOf('taxId')"></p>
             </x-ui.field>
         </div>

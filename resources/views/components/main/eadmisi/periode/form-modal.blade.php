@@ -37,7 +37,7 @@
                 <div>
                     <x-ui.label for="periode_semester" class="mb-2">{{ __('periode.form.semester') }} <span class="text-error-500">*</span></x-ui.label>
                     <x-ui.combobox :defaultValue="'Ganjil'" @change="form.semester = $event.detail.value">
-                        <x-ui.combobox.input id="periode_semester" placeholder="{{ __('periode.form.semester') }}" show-trigger
+                        <x-ui.combobox.input id="periode_semester" placeholder="{{ __('periode.form.semesterPlaceholder') }}" show-trigger
                             x-bind:aria-invalid="formErrors.semester ? 'true' : null" />
                         <x-ui.combobox.content>
                             <x-ui.combobox.item value="Ganjil">{{ __('periode.semester.ganjil') }}</x-ui.combobox.item>

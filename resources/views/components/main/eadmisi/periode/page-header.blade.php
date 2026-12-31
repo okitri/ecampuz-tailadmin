@@ -1,5 +1,7 @@
 <div class="flex flex-wrap items-start justify-between gap-3 print:hidden">
-    <div>
+    <div data-tour-step
+        data-tour-title="{{ __('tour.periode.headerTitle') }}"
+        data-tour-desc="{{ __('tour.periode.headerDesc') }}">
         <h1 class="flex items-center gap-2.5 text-xl font-semibold text-gray-900 dark:text-white/90">
             <x-svg.calendar class="size-6 shrink-0 text-gray-900 dark:text-white/90" />
             {{ __('periode.title') }}
@@ -18,10 +20,12 @@
     </div>
 
     <div class="flex items-center gap-2">
-        <x-ui.button variant="ghost" size="icon-sm" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300" aria-label="{{ __('periode.help') }}" title="{{ __('periode.help') }}">
-            <x-svg.info-circle class="size-5" />
-        </x-ui.button>
-        <x-ui.button size="sm" class="gap-1.5 rounded-lg px-4" @click="openCreate()">
+        <x-common.help-tour :label="__('periode.help')" />
+        <x-ui.button size="sm" class="gap-1.5 rounded-lg px-4"
+            data-tour-step
+            data-tour-title="{{ __('tour.periode.addTitle') }}"
+            data-tour-desc="{{ __('tour.periode.addDesc') }}"
+            @click="openCreate()">
             <x-svg.plus class="size-4" />
             {{ __('periode.add') }}
         </x-ui.button>

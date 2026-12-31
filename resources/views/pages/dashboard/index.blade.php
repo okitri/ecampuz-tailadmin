@@ -90,7 +90,10 @@
         </div>
 
         {{-- Widget grid (4 columns on xl; spans applied per widget, see widget-shell) --}}
-        <div x-ref="grid" @dragover="dragOver($event)" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div x-ref="grid" data-tour-step
+            data-tour-title="{{ __('tour.dashboard.gridTitle') }}"
+            data-tour-desc="{{ __('tour.dashboard.gridDesc') }}"
+            @dragover="dragOver($event)" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             <x-main.dashboard.admisi.widget-shell id="stat-total" default-span="1" title="{{ __('dashboard.stats.totalApplicants') }}">
                 <x-main.dashboard.admisi.stat-card icon="user-plus" color="brand"
                     label="{{ __('dashboard.stats.totalApplicants') }}"

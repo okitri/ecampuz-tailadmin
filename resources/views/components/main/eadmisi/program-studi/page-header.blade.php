@@ -1,5 +1,7 @@
 <div class="flex flex-wrap items-start justify-between gap-3 print:hidden">
-    <div>
+    <div data-tour-step
+        data-tour-title="{{ __('tour.programStudi.headerTitle') }}"
+        data-tour-desc="{{ __('tour.programStudi.headerDesc') }}">
         <h1 class="flex items-center gap-2.5 text-xl font-semibold text-gray-900 dark:text-white/90">
             <x-svg.graduation-cap class="size-6 shrink-0 text-gray-900 dark:text-white/90" />
             {{ __('programStudi.title') }}
@@ -18,10 +20,11 @@
     </div>
 
     <div class="flex items-center gap-2">
-        <x-ui.button variant="ghost" size="icon-sm" class="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300" aria-label="{{ __('programStudi.help') }}" title="{{ __('programStudi.help') }}">
-            <x-svg.info-circle class="size-5" />
-        </x-ui.button>
-        <x-ui.button as="a" href="{{ route('program-studi.create') }}" size="sm" class="gap-1.5 rounded-lg px-4">
+        <x-common.help-tour :label="__('programStudi.help')" />
+        <x-ui.button as="a" href="{{ route('program-studi.create') }}" size="sm" class="gap-1.5 rounded-lg px-4"
+            data-tour-step
+            data-tour-title="{{ __('tour.programStudi.addTitle') }}"
+            data-tour-desc="{{ __('tour.programStudi.addDesc') }}">
             <x-svg.plus class="size-4" />
             {{ __('programStudi.add') }}
         </x-ui.button>

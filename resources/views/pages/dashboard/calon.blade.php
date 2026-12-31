@@ -104,7 +104,10 @@
         </div>
 
         {{-- Widget grid --}}
-        <div x-ref="grid" @dragover="dragOver($event)" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <div x-ref="grid" data-tour-step
+            data-tour-title="{{ __('tour.dashboard.gridTitle') }}"
+            data-tour-desc="{{ __('tour.dashboard.gridDesc') }}"
+            @dragover="dragOver($event)" class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             @unless ($biodata?->completed_at)
                 <x-main.dashboard.admisi.widget-shell id="biodata-banner" default-span="4" title="{{ __('calon.biodataBannerTitle') }}">
                     <x-main.dashboard.calon.biodata-banner />

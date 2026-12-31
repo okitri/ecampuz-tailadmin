@@ -40,7 +40,7 @@
                 <x-ui.input-group.addon align="inline-start">
                     <x-svg.search class="size-5 text-gray-400" />
                 </x-ui.input-group.addon>
-                <x-ui.input-group.input type="text" placeholder="Search..." x-model="searchQuery" />
+                <x-ui.input-group.input type="text" placeholder="Cari data..." x-model="searchQuery" />
             </x-ui.input-group>
 
             <x-ui.button variant="outline" class="h-10 shrink-0 px-3.5 text-gray-700 sm:px-4 sm:py-2.5 dark:text-gray-300">

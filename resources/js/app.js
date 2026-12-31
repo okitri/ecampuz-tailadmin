@@ -8,6 +8,7 @@ import registerPeriodeTable from "./components/periode-table";
 import registerProgramStudiForm from "./components/program-studi-form";
 import registerProgramStudiTable from "./components/program-studi-table";
 import registerUi from "./ui";
+import initTour from "./ui/tour";
 
 window.Alpine = Alpine;
 window.createPopper = createPopper;
@@ -58,6 +59,7 @@ Alpine.data("dropdown", () => ({
 }));
 
 registerUi(Alpine);
+initTour();
 registerPeriodeTable(Alpine);
 registerProgramStudiTable(Alpine);
 registerProgramStudiForm(Alpine);

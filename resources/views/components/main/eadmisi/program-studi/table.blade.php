@@ -19,7 +19,10 @@
 
 <div class="rounded-2xl border border-gray-200 bg-white p-4 shadow-theme-xs sm:p-5 dark:border-gray-800 dark:bg-white/3 print:border-0 print:shadow-none">
     {{-- Toolbar: cari, filter, kolom, export, cetak --}}
-    <div class="flex flex-wrap items-center gap-2.5 print:hidden">
+    <div class="flex flex-wrap items-center gap-2.5 print:hidden"
+        data-tour-step
+        data-tour-title="{{ __('tour.programStudi.toolbarTitle') }}"
+        data-tour-desc="{{ __('tour.programStudi.toolbarDesc') }}">
         <div class="relative w-full sm:w-72">
             <x-svg.search class="pointer-events-none absolute start-3 top-1/2 size-4.5 -translate-y-1/2 text-gray-400" />
             <x-ui.input type="search" x-model="search" placeholder="{{ __('programStudi.searchPlaceholder') }}" class="h-10 ps-9 text-sm" aria-label="{{ __('programStudi.searchPlaceholder') }}" />
@@ -116,7 +119,10 @@
     </div>
 
     {{-- Tabel data (infinite scroll): area scroll sendiri dengan header sticky --}}
-    <div x-ref="tableScroll" class="mt-3 max-h-[calc(100vh-19rem)] min-h-80 overflow-auto rounded-xl border border-gray-200 dark:border-gray-800 print:max-h-none print:overflow-visible">
+    <div x-ref="tableScroll" data-tour-step
+        data-tour-title="{{ __('tour.programStudi.tableTitle') }}"
+        data-tour-desc="{{ __('tour.programStudi.tableDesc') }}"
+        class="mt-3 max-h-[calc(100vh-19rem)] min-h-80 overflow-auto rounded-xl border border-gray-200 dark:border-gray-800 print:max-h-none print:overflow-visible">
         <table class="w-full min-w-[960px] text-sm">
             <thead class="sticky top-0 z-10 bg-gray-50 dark:bg-gray-800 print:static">
                 <tr class="bg-gray-50 dark:bg-gray-800">

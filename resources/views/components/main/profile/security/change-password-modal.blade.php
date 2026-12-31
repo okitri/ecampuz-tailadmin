@@ -48,19 +48,19 @@
     >
         <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('currentPassword'))">
             <x-ui.field.label>Current Password</x-ui.field.label>
-            <x-ui.input type="password" x-model="form.currentPassword" placeholder="Enter current password" x-bind:aria-invalid="errorOf('currentPassword') ? 'true' : null" @blur="touch('currentPassword')" />
+            <x-ui.input type="password" x-model="form.currentPassword" placeholder="Masukkan Current Password" x-bind:aria-invalid="errorOf('currentPassword') ? 'true' : null" @blur="touch('currentPassword')" />
             <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('currentPassword')" style="display: none;" x-text="errorOf('currentPassword')"></p>
         </x-ui.field>
 
         <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('newPassword'))">
             <x-ui.field.label>New Password</x-ui.field.label>
-            <x-ui.input type="password" x-model="form.newPassword" placeholder="Enter new password" x-bind:aria-invalid="errorOf('newPassword') ? 'true' : null" @blur="touch('newPassword')" />
+            <x-ui.input type="password" x-model="form.newPassword" placeholder="Masukkan New Password" x-bind:aria-invalid="errorOf('newPassword') ? 'true' : null" @blur="touch('newPassword')" />
             <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('newPassword')" style="display: none;" x-text="errorOf('newPassword')"></p>
         </x-ui.field>
 
         <x-ui.field class="gap-1.5" x-bind:data-invalid="Boolean(errorOf('confirmPassword'))">
             <x-ui.field.label>Confirm Password</x-ui.field.label>
-            <x-ui.input type="password" x-model="form.confirmPassword" placeholder="Confirm new password" x-bind:aria-invalid="errorOf('confirmPassword') ? 'true' : null" @blur="touch('confirmPassword')" />
+            <x-ui.input type="password" x-model="form.confirmPassword" placeholder="Masukkan Confirm Password" x-bind:aria-invalid="errorOf('confirmPassword') ? 'true' : null" @blur="touch('confirmPassword')" />
             <p class="text-sm font-normal text-red-500 dark:text-red-400" x-show="errorOf('confirmPassword')" style="display: none;" x-text="errorOf('confirmPassword')"></p>
         </x-ui.field>
 

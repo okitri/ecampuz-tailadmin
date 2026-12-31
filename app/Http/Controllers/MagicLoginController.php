@@ -92,7 +92,15 @@ class MagicLoginController extends Controller
         // di route verifikasi; token polos tanpa signature akan 403.
         $url = URL::signedRoute('login.magic.verify', ['token' => $token]);
 
-        Mail::to($user->email)->send(new MagicLinkMail($user, $url));
+        try {
+            Mail::to($user->email)->send(new MagicLinkMail($user, $url));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('signin')
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => __('login.magic.sendFailed')]);
+        }
 
         session(['magic_login_email' => $user->email]);
 

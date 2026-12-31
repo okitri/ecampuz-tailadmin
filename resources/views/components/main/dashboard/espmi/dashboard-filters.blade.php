@@ -4,7 +4,10 @@
     $auditees = [__('espmi.auditee.auditor'), __('espmi.auditee.auditee')];
 @endphp
 
-<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:hidden">
+<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:hidden"
+    data-tour-step
+    data-tour-title="{{ __('tour.espmi.filtersTitle') }}"
+    data-tour-desc="{{ __('tour.espmi.filtersDesc') }}">
     <div>
         <x-ui.label for="espmi_filter_institution" class="mb-2">{{ __('espmi.filter.institution') }}</x-ui.label>
         <x-ui.combobox defaultValue="BAN-PT" @change="institutionFilter = $event.detail.value">
