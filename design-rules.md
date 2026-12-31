@@ -98,7 +98,10 @@ properties) ada di `AGENTS.md`. Berikut pola komponen standar aplikasi ini:
   `sidebar.items.allApps` ke group menu modul mana pun.
 - Item menu: ikon outline 24px (stroke `currentColor` 1.5) + label
   `text-theme-sm`. Item aktif: `bg-brand-50 text-brand-500` (class template
-  `menu-item-active`). Definisi menu ada di
+  `menu-item-active`). **Indent submenu universal `ms-6`** pada `<ul>` submenu
+  di `layouts/sidebar.blade.php` — jangan kembalikan ke indent lama
+  (`ltr:ml-9 rtl:mr-9`) yang terlalu menjorok ke kanan; satu tempat ini
+  berlaku untuk semua modul/role. Definisi menu ada di
   `App\Helpers\MenuHelper::getMenuGroups()` — nama item adalah lang key
   `sidebar.items.*`, grup `sidebar.groups.*`. Path `#` berarti modulnya
   belum dibangun (placeholder navigasi).
@@ -412,6 +415,20 @@ sendiri per modul — ganti label, kolom, field modal, dan endpoint saja.
   titik indikator saat filter aktif, ada "Atur Ulang Filter"), dropdown Kolom
   (toggle visibilitas kolom dengan checkbox), lalu tombol ikon outline Unduh CSV
   dan Cetak di ujung kanan (`ms-auto`).
+- **Filter dengan opsi banyak memakai combobox**: dropdown Filter di atas
+  cocok untuk grup berisi sedikit opsi (patokan ≤ ±8 opsi per grup, mis.
+  status/periode). Bila opsi sebuah dimensi filter banyak atau berpotensi
+  tumbuh terus (mis. daftar program studi, fakultas, atau angkatan lintas
+  tahun), render dimensinya sebagai `<x-ui.combobox>` searchable di dalam
+  menu Filter — placeholder `"Pilih [nama_label]"`, opsi pertama
+  "Semua …", pilihan diikat lewat `@change` ke state filter
+  (mis. `fakultasFilter`) lalu `reset()` ke halaman/batch pertama, dan
+  "Atur Ulang Filter" mengembalikan combobox ke "Semua …". Jangan me-render
+  daftar panjang sebagai `dropdown-menu.item` (menu jadi sangat panjang dan
+  sulit dipindai). Pakai komponen combobox yang sudah ada
+  (`resources/js/ui/combobox.js`, konten teleport-forward) — tanpa library
+  baru. Filter yang opsinya masih sedikit tetap memakai pola dropdown-menu
+  di atas; jangan paksa combobox tanpa kebutuhan.
 - **Baris info jumlah data wajib di atas tabel** (bukan di bawah): kiri
   "Menampilkan n dari n data" (`showing`), kanan indikator loading spinner saat
   memuat batch berikutnya dan "Semua data sudah ditampilkan" saat `hasMore`
@@ -447,6 +464,28 @@ sendiri per modul — ganti label, kolom, field modal, dan endpoint saja.
   aktif tidak ikut terhapus dan dilaporkan sebagai dilewati).
 - Baris skeleton saat batch pertama dimuat, keadaan kosong (ikon dalam lingkaran
   + judul + deskripsi), dan keadaan galat dengan tombol Coba Lagi wajib ada.
+- **Varian read-only (data ditarik dari modul lain)** — bila sebuah halaman list
+  hanya menampilkan data yang bersumber dari modul/app lain (mis. Mahasiswa
+  ePembayaran yang datanya berasal dari eAdmisi), layout dan toolbarnya tetap
+  persis standar ini (search "Cari data...", Filter, Kolom, Unduh CSV, Cetak,
+  info jumlah data, sticky header, pagination per preferensi), **tanpa**
+  penambahan data apa pun: tidak ada tombol Tambah di page header (hanya ikon
+  bantuan `<x-common.help-tour />`), tidak ada kolom checkbox, mass action,
+  modal form, maupun konfirmasi hapus. Kolom "Aksi" hanya berisi tombol mata
+  Detail (mengikuti preferensi `rowActions`). Medium detail-nya mengikuti
+  ambang Form Complexity-Based Pattern (§4): field > 6 / ≥ 2 section memakai
+  **new page** (`/<modul>/<id>`, route `<modul>.show`) berisi section
+  label–data Profile dengan grid maksimal 3 kolom dan footer hanya
+  Tutup/Kembali ke list (tanpa Ubah, karena datanya read-only); field ≤ 6
+  dalam 1 section tetap memakai modal detail. Endpoint list-nya hanya
+  `index` + `data` (search/filter/sort/pagination + `per_page=all` untuk
+  ekspor) — acuan: Mahasiswa ePembayaran (`/epembayaran/akademik/mahasiswa`).
+  Bila seluruh field sudah tampil penuh di tabel (≤ 6 field, mis. Fakultas
+  ePembayaran hanya Kode & Nama, Program Studi ePembayaran hanya Kode, Nama,
+  Fakultas, Status), tidak ada kolom Aksi maupun detail sama sekali — acuan
+  kedua: Fakultas (`/epembayaran/akademik/fakultas`), Program Studi
+  ePembayaran (`/epembayaran/akademik/program-studi`), dan Jenjang
+  (`/epembayaran/akademik/jenjang`).
 
 ### Modal, feedback, dan detail
 
@@ -521,3 +560,12 @@ login per project — yang diganti per project hanya branding-nya.
 | 2026-12-30   | **Grid field form maksimal 3 kolom per baris** (`sm:grid-cols-2 lg:grid-cols-3`) ditetapkan sebagai standar semua form tambah/ubah (acuan Program Studi `/create`); section Status & Pengaturan diturunkan dari `xl:grid-cols-4` ke pola 3 kolom yang sama. Grid dashboard/showcase tidak berubah |
 | 2026-12-31   | **Help Tutorial Halaman** ditetapkan: ikon bantuan di kiri tombol aksi page header (komponen `<x-common.help-tour />`) wajib membuka tour terpandu halaman/menu terkait via engine in-project `resources/js/ui/tour.js` (tanpa dependency eksternal); langkah ditandai `data-tour-step` + `data-tour-title` + `data-tour-desc`. Diterapkan di list Periode & Program Studi serta dashboard eAdmisi/eSPMI/ePembayaran/calon |
 | 2026-12-31   | **Standar placeholder** ditetapkan (§7): input/textarea `"Masukkan [nama_label]"`, select/combobox `"Pilih [nama_label]"`, dan pencarian datatable cukup `"Cari data..."`. Placeholder Program Studi, Periode (semester), profil, dan pencarian tabel diselaraskan |
+| 2026-12-31   | Halaman **Mahasiswa ePembayaran** (Akademik -> Mahasiswa, `/epembayaran/akademik/mahasiswa`) dibuat mengikuti Standar Halaman List Data sebagai varian read-only: data 10 mahasiswa sesuai lampiran (NIM, no tes, no pendaftaran, nama+status/periode, program studi+jenjang/fakultas, gelombang/jalur, waktu kuliah, UKT), tanpa tombol Tambah/checkbox/mass action karena sumber data dari eAdmisi. Varian read-only ini didokumentasikan di § Standar Halaman List Data |
+| 2026-12-31   | Mahasiswa ePembayaran: nama data sampel dibuat realistis, default kolom tampil mengikuti menu Kolom bawaan (NIM, Nama, Program Studi, Gelombang/Jalur Masuk, UKT tampil; No Tes, No Pendaftaran, Waktu Kuliah tersembunyi), dan detail modal diganti **halaman detail new page** (`/epembayaran/akademik/mahasiswa/{id}`) per Form Complexity-Based Pattern (field > 6, 3 section label–data, footer Tutup tanpa Ubah) |
+| 2026-12-31   | Halaman **Fakultas ePembayaran** (Akademik -> Fakultas, `/epembayaran/akademik/fakultas`) dibuat sebagai varian read-only sederhana (2 data: PUSAT & FAKULTAS AGAMA ISLAM): tanpa Tambah/Aksi/detail karena hanya Kode & Nama yang tampil penuh di tabel, tanpa dropdown Filter karena tidak ada dimensi filter |
+| 2026-12-31   | Halaman **Program Studi ePembayaran** (Akademik -> Program Studi, `/epembayaran/akademik/program-studi`) dibuat sebagai varian read-only (4 data: kode 37/38/8/39, nama, fakultas, status Aktif) memakai tabel replika `epembayaran_program_studis` terpisah dari CRUD Program Studi eAdmisi; dengan Filter status+fakultas, tanpa Tambah/Aksi/detail |
+| 2026-12-31   | Halaman **Jenjang ePembayaran** (Akademik -> Jenjang, `/epembayaran/akademik/jenjang`) dibuat sebagai varian read-only sederhana (10 jenjang: D3 s.d. Sp-1), pola sama persis dengan Fakultas — tanpa Tambah/Filter/Aksi/detail |
+| 2026-12-31   | Halaman **Tarif per Angkatan ePembayaran** (Pengaturan -> Tarif & Potongan, `/epembayaran/pengaturan/tarif-per-angkatan`) dibuat sebagai halaman kelola (bukan read-only): form kompleks 10 field / 3 section memakai new page create/edit + detail new page per Form Complexity-Based Pattern; tombol Hapus massal di samping Tambah pada sistem asal diabaikan sehingga tidak ada checkbox/mass action/endpoint hapus |
+| 2026-12-31   | Tarif per Angkatan: kolom **Program Studi** dan **Waktu Kuliah** kini default tersembunyi (tetap bisa ditampilkan lewat menu Kolom) |
+| 2026-12-31   | Indent submenu sidebar diperkecil universal menjadi `ms-6` (sebelumnya `ltr:ml-9 rtl:mr-9`) agar submenu semua modul tidak terlalu menjorok ke kanan |
+| 2026-12-31   | **Aturan Filter combobox** ditetapkan (§ Standar Halaman List Data): dimensi filter dengan opsi banyak/bertumbuh memakai `<x-ui.combobox>` searchable di dalam menu Filter; dropdown-menu tetap untuk opsi sedikit (≤ ±8 per grup) |

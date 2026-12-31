@@ -4,6 +4,12 @@ import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import "./bootstrap";
 import initCharts from "./components/chart";
+import registerEpembayaranFakultasTable from "./components/epembayaran-fakultas-table";
+import registerEpembayaranJenjangTable from "./components/epembayaran-jenjang-table";
+import registerEpembayaranTarifPerAngkatanForm from "./components/epembayaran-tarif-per-angkatan-form";
+import registerEpembayaranTarifPerAngkatanTable from "./components/epembayaran-tarif-per-angkatan-table";
+import registerEpembayaranProgramStudiTable from "./components/epembayaran-program-studi-table";
+import registerEpembayaranMahasiswaTable from "./components/epembayaran-mahasiswa-table";
 import registerPeriodeTable from "./components/periode-table";
 import registerProgramStudiForm from "./components/program-studi-form";
 import registerProgramStudiTable from "./components/program-studi-table";
@@ -62,6 +68,12 @@ registerUi(Alpine);
 initTour();
 registerPeriodeTable(Alpine);
 registerProgramStudiTable(Alpine);
+registerEpembayaranMahasiswaTable(Alpine);
+registerEpembayaranFakultasTable(Alpine);
+registerEpembayaranJenjangTable(Alpine);
+registerEpembayaranTarifPerAngkatanTable(Alpine);
+registerEpembayaranTarifPerAngkatanForm(Alpine);
+registerEpembayaranProgramStudiTable(Alpine);
 registerProgramStudiForm(Alpine);
 
 // Bahasa hanya Inggris & Indonesia (teks UI selalu Inggris; pilihan hanya

@@ -116,7 +116,7 @@ class MenuHelper
      */
     private static function epembayaranGroups()
     {
-        $sub = fn (string $icon, string $name) => ['icon' => $icon, 'name' => $name, 'path' => '#'];
+        $sub = fn (string $icon, string $name, string $path = '#') => ['icon' => $icon, 'name' => $name, 'path' => $path];
 
         return [
             [
@@ -131,10 +131,10 @@ class MenuHelper
                     [
                         'icon' => 'graduation-cap', 'name' => 'sidebar.items.akademik', 'path' => '#',
                         'subItems' => [
-                            $sub('users', 'sidebar.items.mahasiswa'),
-                            $sub('building', 'sidebar.items.fakultas'),
-                            $sub('graduation-cap', 'sidebar.items.programStudi'),
-                            $sub('layers', 'sidebar.items.jenjang'),
+                            $sub('users', 'sidebar.items.mahasiswa', '/epembayaran/akademik/mahasiswa'),
+                            $sub('building', 'sidebar.items.fakultas', '/epembayaran/akademik/fakultas'),
+                            $sub('graduation-cap', 'sidebar.items.programStudi', '/epembayaran/akademik/program-studi'),
+                            $sub('layers', 'sidebar.items.jenjang', '/epembayaran/akademik/jenjang'),
                         ],
                     ],
                     [
@@ -204,7 +204,7 @@ class MenuHelper
                     [
                         'icon' => 'percent', 'name' => 'sidebar.items.tarifPotongan', 'path' => '#',
                         'subItems' => [
-                            $sub('layers', 'sidebar.items.tarifPerAngkatan'),
+                            $sub('layers', 'sidebar.items.tarifPerAngkatan', '/epembayaran/pengaturan/tarif-per-angkatan'),
                             $sub('building', 'sidebar.items.fakultasBelumAturTarif'),
                             $sub('banknote', 'sidebar.items.biayaPendaftaran'),
                             $sub('receipt', 'sidebar.items.potonganPembayaran'),

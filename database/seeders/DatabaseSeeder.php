@@ -63,5 +63,10 @@ class DatabaseSeeder extends Seeder
 
         $this->call(PeriodeSeeder::class);
         $this->call(ProgramStudiSeeder::class);
+        $this->call(MahasiswaSeeder::class);
+        $this->call(FakultasSeeder::class);
+        $this->call(EpembayaranProgramStudiSeeder::class);
+        $this->call(JenjangSeeder::class);
+        $this->call(TarifPerAngkatanSeeder::class);
     }
 }

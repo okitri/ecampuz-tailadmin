@@ -4,8 +4,13 @@ use App\Http\Controllers\AppsController;
 use App\Http\Controllers\EpembayaranController;
 use App\Http\Controllers\EportalController;
 use App\Http\Controllers\EspmiController;
+use App\Http\Controllers\EpembayaranProgramStudiController;
+use App\Http\Controllers\FakultasController;
+use App\Http\Controllers\JenjangController;
 use App\Http\Controllers\MagicLoginController;
+use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TarifPerAngkatanController;
 use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\ProgramStudiController;
 use Illuminate\Http\Request;
@@ -40,6 +45,29 @@ Route::get('/espmi/dashboard', [EspmiController::class, 'dashboard'])->middlewar
 
 // Dashboard modul ePembayaran — khusus role dengan akses modul epembayaran.
 Route::get('/epembayaran/dashboard', [EpembayaranController::class, 'dashboard'])->middleware('auth')->name('epembayaran.dashboard');
+
+// Master Data ePembayaran — Akademik: Mahasiswa (read-only, data ditarik dari eAdmisi).
+Route::middleware('auth')->prefix('epembayaran')->group(function () {
+    Route::get('/akademik/mahasiswa', [MahasiswaController::class, 'index'])->name('epembayaran.mahasiswa.index');
+    // Route data harus sebelum /{mahasiswa} agar tidak tertangkap sebagai id.
+    Route::get('/akademik/mahasiswa/data', [MahasiswaController::class, 'data'])->name('epembayaran.mahasiswa.data');
+    Route::get('/akademik/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'show'])->name('epembayaran.mahasiswa.show');
+    Route::get('/akademik/fakultas', [FakultasController::class, 'index'])->name('epembayaran.fakultas.index');
+    Route::get('/akademik/fakultas/data', [FakultasController::class, 'data'])->name('epembayaran.fakultas.data');
+    Route::get('/akademik/program-studi', [EpembayaranProgramStudiController::class, 'index'])->name('epembayaran.programStudi.index');
+    Route::get('/akademik/program-studi/data', [EpembayaranProgramStudiController::class, 'data'])->name('epembayaran.programStudi.data');
+    Route::get('/akademik/jenjang', [JenjangController::class, 'index'])->name('epembayaran.jenjang.index');
+    Route::get('/akademik/jenjang/data', [JenjangController::class, 'data'])->name('epembayaran.jenjang.data');
+    // Pengaturan -> Tarif & Potongan -> Tarif per Angkatan (form kompleks: new page).
+    // Route data/create harus sebelum /{tarifPerAngkatan} agar tidak tertangkap sebagai id.
+    Route::get('/pengaturan/tarif-per-angkatan', [TarifPerAngkatanController::class, 'index'])->name('epembayaran.tarifPerAngkatan.index');
+    Route::get('/pengaturan/tarif-per-angkatan/create', [TarifPerAngkatanController::class, 'create'])->name('epembayaran.tarifPerAngkatan.create');
+    Route::get('/pengaturan/tarif-per-angkatan/data', [TarifPerAngkatanController::class, 'data'])->name('epembayaran.tarifPerAngkatan.data');
+    Route::post('/pengaturan/tarif-per-angkatan', [TarifPerAngkatanController::class, 'store'])->name('epembayaran.tarifPerAngkatan.store');
+    Route::get('/pengaturan/tarif-per-angkatan/{tarifPerAngkatan}', [TarifPerAngkatanController::class, 'show'])->name('epembayaran.tarifPerAngkatan.show');
+    Route::get('/pengaturan/tarif-per-angkatan/{tarifPerAngkatan}/edit', [TarifPerAngkatanController::class, 'edit'])->name('epembayaran.tarifPerAngkatan.edit');
+    Route::put('/pengaturan/tarif-per-angkatan/{tarifPerAngkatan}', [TarifPerAngkatanController::class, 'update'])->name('epembayaran.tarifPerAngkatan.update');
+});
 
 // Modul eAdmisi — setiap modul punya prefix path/folder sendiri (/eadmisi/...).
 // Data Master eAdmisi (admin) — Periode dengan tabel infinite scroll (10 data/batch).

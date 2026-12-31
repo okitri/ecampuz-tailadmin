@@ -97,6 +97,42 @@ return [
         'title' => 'Dashboard ePembayaran | SKI University',
         'description' => 'Sistem Informasi Pembayaran Mahasiswa — pemasukan tagihan, pembayaran terverifikasi, tunggakan, dan distribusi pembayaran.',
     ],
+    '/epembayaran/akademik/mahasiswa' => [
+        'title' => 'Mahasiswa | ePembayaran',
+        'description' => 'Data Master Akademik ePembayaran — daftar mahasiswa dari eAdmisi (NIM, no tes, program studi, gelombang/jalur, waktu kuliah, dan UKT) dalam tabel read-only.',
+    ],
+    '/epembayaran/akademik/fakultas' => [
+        'title' => 'Fakultas | ePembayaran',
+        'description' => 'Data Master Akademik ePembayaran — daftar fakultas dari eAdmisi (kode dan nama fakultas) dalam tabel read-only.',
+    ],
+    '/epembayaran/pengaturan/tarif-per-angkatan' => [
+        'title' => 'Tarif per Angkatan | ePembayaran',
+        'description' => 'Pengaturan Tarif & Potongan ePembayaran — tarif per angkatan/jenis pembayaran/gelombang/program studi/jalur masuk beserta jadwal pembayaran dan skema cicilan.',
+    ],
+    '/epembayaran/pengaturan/tarif-per-angkatan/create' => [
+        'title' => 'Tambah Tarif per Angkatan | ePembayaran',
+        'description' => 'Form tambah tarif per angkatan ePembayaran — periode angkatan, program & jadwal, serta tarif & cicilan.',
+    ],
+    '/epembayaran/pengaturan/tarif-per-angkatan/{id}' => [
+        'title' => 'Detail Tarif per Angkatan | ePembayaran',
+        'description' => 'Detail tarif per angkatan ePembayaran dengan layout section yang sama seperti form tambah data.',
+    ],
+    '/epembayaran/pengaturan/tarif-per-angkatan/{id}/edit' => [
+        'title' => 'Ubah Tarif per Angkatan | ePembayaran',
+        'description' => 'Form ubah tarif per angkatan ePembayaran — periode angkatan, program & jadwal, serta tarif & cicilan.',
+    ],
+    '/epembayaran/akademik/jenjang' => [
+        'title' => 'Jenjang | ePembayaran',
+        'description' => 'Data Master Akademik ePembayaran — daftar jenjang dari eAdmisi (kode dan nama jenjang) dalam tabel read-only.',
+    ],
+    '/epembayaran/akademik/program-studi' => [
+        'title' => 'Program Studi | ePembayaran',
+        'description' => 'Data Master Akademik ePembayaran — daftar program studi dari eAdmisi (kode, nama program studi, nama fakultas, dan status) dalam tabel read-only.',
+    ],
+    '/epembayaran/akademik/mahasiswa/{id}' => [
+        'title' => 'Detail Mahasiswa | ePembayaran',
+        'description' => 'Detail mahasiswa ePembayaran — identitas, program studi, gelombang/jalur, waktu kuliah, dan UKT dari data eAdmisi (read-only).',
+    ],
     '/eportal/dashboard' => [
         'title' => 'Dashboard ePortal | SKI University',
         'description' => 'Portal Akademik Mahasiswa dan Dosen SKI University.',

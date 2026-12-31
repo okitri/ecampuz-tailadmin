@@ -40,3 +40,14 @@ test('tidak ada menu Semua Aplikasi di sidebar modul mana pun', function () {
     $menu = file_get_contents(app_path('Helpers/MenuHelper.php'));
     expect($menu)->not->toContain('allApps');
 });
+
+test('indent submenu sidebar universal ms-6 di semua modul', function () {
+    // Modul dengan submenu (eAdmisi tidak punya submenu sehingga ul sama sekali tidak ter-render).
+    foreach (['/espmi/dashboard' => $this->administrator, '/epembayaran/dashboard' => $this->multi] as $path => $user) {
+        $this->actingAs($user)
+            ->get($path)
+            ->assertOk()
+            ->assertSee('mt-2 space-y-1 ms-6', false)
+            ->assertDontSee('ltr:ml-9', false);
+    }
+});

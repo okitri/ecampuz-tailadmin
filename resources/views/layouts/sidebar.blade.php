@@ -187,7 +187,7 @@
 
                                         <!-- Submenu -->
                                         <div x-show="(isSearchOpen({{ $groupIndex }}, {{ $itemIndex }}, menuData[{{ $groupIndex }}][{{ $itemIndex }}]) || isSubmenuOpen({{ $groupIndex }}, {{ $itemIndex }})) && ($store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen)">
-                                            <ul class="mt-2 space-y-1 ltr:ml-9 rtl:mr-9">
+                                            <ul class="mt-2 space-y-1 ms-6">
                                                 @foreach ($item['subItems'] as $subItem)
                                                     <li x-show="matches('{{ __($subItem['name']) }}')">
                                                         <a href="{{ $subItem['path'] }}" @if(str_starts_with($subItem['path'], '/layout-')) target="_blank" @endif class="menu-dropdown-item"
